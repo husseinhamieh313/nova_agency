@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-lg border border-white/20 shadow-xl;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-nova-600 to-accent-purple bg-clip-text text-transparent;
+  }
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-nova-600 to-nova-700 text-white font-semibold rounded-xl 
+           hover:from-nova-700 hover:to-nova-800 transition-all duration-300 shadow-lg hover:shadow-xl
+           active:scale-95;
+  }
+  .btn-secondary {
+    @apply px-6 py-3 bg-white text-nova-700 font-semibold rounded-xl border-2 border-nova-200
+           hover:border-nova-400 hover:bg-nova-50 transition-all duration-300;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-nova-500 focus:ring-2 
+           focus:ring-nova-200 outline-none transition-all duration-300 bg-white;
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-1;
+  }
+  .sidebar-link {
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-nova-50 
+           hover:text-nova-700 transition-all duration-200;
+  }
+  .sidebar-link.active {
+    @apply bg-nova-600 text-white hover:bg-nova-700 hover:text-white;
+  }
+  .status-badge {
+    @apply px-3 py-1 rounded-full text-xs font-semibold;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
