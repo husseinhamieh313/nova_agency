@@ -9,7 +9,11 @@ const app = express();
 // Security middleware
 app.use(helmet());
 app.use(cors({
-  origin: ['http://localhost:3002', 'http://localhost:5100'],
+  // FIX: react-scripts (CRA) defaults to port 3000 when no PORT env var is
+  // set, but the previous whitelist only allowed 3002/5100. Unless the
+  // frontend is explicitly started with PORT=3002, requests were blocked by
+  // CORS. Added localhost:3000 so the app works with either default.
+  origin: ['http://localhost:3000', 'http://localhost:3002', 'http://localhost:5100'],
   credentials: true
 }));
 

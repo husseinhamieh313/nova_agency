@@ -36,7 +36,7 @@ router.post('/users', auth, authorize('admin'), async (req, res) => {
 
     const [result] = await pool.execute(
       'INSERT INTO users (full_name, email, password, role, position, phone) VALUES (?, ?, ?, ?, ?, ?)',
-      [full_name, email, hashedPassword, role, position, phone]
+      [full_name, email, hashedPassword, role, position || null, phone || null]
     );
 
     res.status(201).json({ message: 'User created', id: result.insertId });
@@ -52,7 +52,7 @@ router.put('/users/:id', auth, authorize('admin'), async (req, res) => {
 
     await pool.execute(
       'UPDATE users SET full_name = ?, email = ?, role = ?, position = ?, phone = ?, is_active = ? WHERE id = ?',
-      [full_name, email, role, position, phone, is_active, req.params.id]
+      [full_name, email, role, position || null, phone || null, is_active, req.params.id]
     );
 
     res.json({ message: 'User updated successfully' });
@@ -94,17 +94,24 @@ router.post('/projects', auth, authorize('admin'), async (req, res) => {
   try {
     const { title, description, client_id, assigned_to, service_id, deadline, budget, priority } = req.body;
 
+    // BUG FIX: unselected <select> fields arrive as '' from the client,
+    // which breaks nullable INT/DECIMAL/DATE FK columns. Coerce to null.
+    const normalizedAssignedTo = assigned_to || null;
+    const normalizedServiceId = service_id || null;
+    const normalizedDeadline = deadline || null;
+    const normalizedBudget = budget || null;
+
     const [result] = await pool.execute(
       `INSERT INTO projects (title, description, client_id, assigned_to, service_id, deadline, budget, priority, start_date) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURDATE())`,
-      [title, description, client_id, assigned_to, service_id, deadline, budget, priority]
+      [title, description, client_id, normalizedAssignedTo, normalizedServiceId, normalizedDeadline, normalizedBudget, priority]
     );
 
     // If assigned_to is provided, create team assignment
-    if (assigned_to) {
+    if (normalizedAssignedTo) {
       await pool.execute(
         'INSERT INTO team_assignments (team_member_id, project_id, assigned_by) VALUES (?, ?, ?)',
-        [assigned_to, result.insertId, req.user.id]
+        [normalizedAssignedTo, result.insertId, req.user.id]
       );
     }
 
@@ -120,18 +127,30 @@ router.put('/projects/:id', auth, authorize('admin'), async (req, res) => {
   try {
     const { title, description, status, progress, assigned_to, deadline, budget, priority } = req.body;
 
+    // BUG FIX: normalize empty-string values from unselected dropdowns/inputs
+    const normalizedAssignedTo = assigned_to || null;
+    const normalizedDeadline = deadline || null;
+    const normalizedBudget = budget || null;
+
     await pool.execute(
       `UPDATE projects SET title = ?, description = ?, status = ?, progress = ?, 
        assigned_to = ?, deadline = ?, budget = ?, priority = ? WHERE id = ?`,
-      [title, description, status, progress, assigned_to, deadline, budget, priority, req.params.id]
+      [title, description, status, progress, normalizedAssignedTo, normalizedDeadline, normalizedBudget, priority, req.params.id]
     );
 
-    // Update team assignment if assigned_to changed
-    if (assigned_to) {
+    // BUG FIX: the previous "ON DUPLICATE KEY UPDATE" approach only matches
+    // an existing row when (team_member_id, project_id) is unchanged, since
+    // that pair is the unique key. Reassigning a project to a *different*
+    // team member therefore inserted an extra row instead of replacing the
+    // old assignment, leaving the previous team member with continued
+    // access to the project via team_assignments. Always clear existing
+    // assignments for this project first, then (re)insert the current one.
+    await pool.execute('DELETE FROM team_assignments WHERE project_id = ?', [req.params.id]);
+
+    if (normalizedAssignedTo) {
       await pool.execute(
-        `INSERT INTO team_assignments (team_member_id, project_id, assigned_by) 
-         VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE team_member_id = ?`,
-        [assigned_to, req.params.id, req.user.id, assigned_to]
+        'INSERT INTO team_assignments (team_member_id, project_id, assigned_by) VALUES (?, ?, ?)',
+        [normalizedAssignedTo, req.params.id, req.user.id]
       );
     }
 

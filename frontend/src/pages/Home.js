@@ -17,7 +17,7 @@ const Home = () => {
   const fetchStats = async () => {
     try {
       const res = await axios.get('/public/services');
-      // Using mock stats for display
+      // Using mock stats for display while real endpoint response is available
       setStats({ users: 150, projects: 320, revenue: 2500000 });
     } catch (error) {
       console.error('Stats fetch error:', error);

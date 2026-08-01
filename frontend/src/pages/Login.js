@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import toast from 'react-hot-toast';
 import { LogIn, Eye, EyeOff, Sparkles, ArrowRight } from 'lucide-react';
 
 const Login = () => {
@@ -17,9 +18,18 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.email || !formData.password) {
+      toast.error('Email and password are required');
+      return;
+    }
+
     setLoading(true);
     const result = await login(formData.email, formData.password);
     setLoading(false);
+
+    if (!result.success) {
+      toast.error(result.error || 'Login failed');
+    }
   };
 
   return (
@@ -108,7 +118,7 @@ const Login = () => {
             <div className="mt-6 p-4 bg-white/5 rounded-xl border border-white/10">
               <p className="text-xs text-gray-400 font-medium mb-2">Demo Credentials:</p>
               <div className="space-y-1 text-xs text-gray-500">
-                <p>Admin: admin@nova.com / admin123</p>
+                <p>Admin: admin@nova.com / Hussein123</p>
               </div>
             </div>
           </div>

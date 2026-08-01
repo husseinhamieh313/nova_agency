@@ -1,3 +1,9 @@
+#admin password = Hussein123
+#team password = team123
+#client password = client123
+
+
+
 # NOVA Agency - Full Stack Digital Agency Platform
 
 A complete, production-ready digital agency website with React frontend, Node.js backend, and MySQL database (XAMPP compatible).
@@ -62,7 +68,7 @@ npm start
 ```
 
 ## Default Login
-- **Admin**: admin@nova.com / admin123
+- **Admin**: admin@nova.com / Hussein123
 
 ## API Endpoints
 

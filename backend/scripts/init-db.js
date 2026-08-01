@@ -165,18 +165,24 @@ async function initDatabase() {
       )
     `);
 
-    // Insert default admin (password: admin123)
+    // Insert default admin (password: Hussein123)
     const bcrypt = require('bcryptjs');
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('admin123', salt);
+    const hashedPassword = await bcrypt.hash('Hussein123', salt);
 
     await connection.execute(
-      `INSERT IGNORE INTO users (id, full_name, email, password, role, position) 
-       VALUES (1, 'Admin User', 'admin@nova.com', ?, 'admin', 'CEO & Founder')`,
+      `INSERT INTO users (id, full_name, email, password, role, position, is_active) 
+       VALUES (1, 'Admin User', 'admin@nova.com', ?, 'admin', 'CEO & Founder', TRUE)
+       ON DUPLICATE KEY UPDATE
+         full_name = VALUES(full_name),
+         password = VALUES(password),
+         role = VALUES(role),
+         position = VALUES(position),
+         is_active = VALUES(is_active)`,
       [hashedPassword]
     );
 
-    // Insert default services
+    // Update existing admin password if the row already exists and ensure the admin account remains active
     const services = [
       ['Social Media Management', 'social-media', 'Grow your brand across all platforms with strategic content and engagement.', 'We handle everything from content creation to community management. Our team creates engaging posts, manages your calendar, responds to comments, and analyzes performance metrics to ensure maximum growth.', 'share-2', JSON.stringify(["Content Strategy", "Daily Posting", "Community Management", "Analytics Reports", "Hashtag Research", "Influencer Outreach"]), '$500 - $2,000/mo'],
       ['Content Creation', 'content-creation', 'High-quality visual and written content that tells your brand story.', 'From blog posts to video production, we create content that resonates with your audience. Our creative team handles photography, videography, graphic design, and copywriting.', 'camera', JSON.stringify(["Photography", "Videography", "Graphic Design", "Copywriting", "Video Editing", "Animation"]), '$300 - $1,500/project'],
@@ -195,7 +201,7 @@ async function initDatabase() {
     }
 
     console.log('✅ Tables and default data created');
-    console.log('🔑 Default admin: admin@nova.com / admin123');
+    console.log('🔑 Default admin: admin@nova.com / Hussein123');
     console.log('📊 Database ready!');
 
     await connection.end();

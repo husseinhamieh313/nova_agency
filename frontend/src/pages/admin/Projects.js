@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -12,6 +12,7 @@ import {
 
 const AdminProjects = () => {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const [projects, setProjects] = useState([]);
   const [clients, setClients] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
@@ -346,7 +347,7 @@ const AdminProjects = () => {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Budget ($)</label>
-                  <input type="number" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="input-field" placeholder="5001" />
+                  <input type="number" value={formData.budget} onChange={(e) => setFormData({...formData, budget: e.target.value})} className="input-field" placeholder="5000" />
                 </div>
               </div>
               <div className="flex gap-3 pt-4">

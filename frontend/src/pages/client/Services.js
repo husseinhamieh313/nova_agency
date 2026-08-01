@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -11,6 +11,7 @@ import {
 
 const ClientServices = () => {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const [services, setServices] = useState([]);
   const [serviceRequests, setServiceRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -204,7 +205,7 @@ const ClientServices = () => {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Budget (USD)</label>
                 <input type="number" value={requestForm.budget} onChange={(e) => setRequestForm({...requestForm, budget: e.target.value})}
-                  className="input-field" placeholder="5001" />
+                  className="input-field" placeholder="5000" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Timeline</label>
