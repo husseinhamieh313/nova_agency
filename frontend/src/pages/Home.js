@@ -9,6 +9,7 @@ import ServicePanels from '../components/ServicePanels';
 import Tape from '../components/Tape';
 import FlareWord from '../components/FlareWord';
 import RevealHeading from '../components/RevealHeading';
+import PhotoWall from '../components/PhotoWall';
 import WorkReel from '../components/WorkReel';
 
 // Where the middle of the O sits inside its line box, as a share of the height.
@@ -183,6 +184,7 @@ const Home = () => {
       <Hero />
       <Tape first={tapeOne} second={tapeTwo} />
       <ServicePanels services={services} />
+      <PhotoWall />
       <WorkReel items={items} />
       <Portal />
     </>

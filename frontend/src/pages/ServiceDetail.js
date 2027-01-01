@@ -3,6 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import { defaultServices } from '../data/services';
+import PhotoBand from '../components/PhotoBand';
+import objectName from '../lib/objectName';
+import { servicePhotos } from '../data/photos';
 import SceneHead from '../components/SceneHead';
 import ServicePicture, { pictureFor } from '../components/ServicePicture';
 import PageHead from '../components/PageHead';
@@ -94,7 +97,9 @@ const ServiceDetail = () => {
         </aside>
       </div>
 
-      <section className="shell pb-20 lg:pb-28">
+      <PhotoBand photos={servicePhotos[objectName(slug)]} />
+
+      <section className="shell py-20 lg:py-28">
         <h2 className="display text-3xl sm:text-4xl">Other services</h2>
         <ul className="mt-8 grid gap-8 sm:grid-cols-3">
           {others.map((other) => (

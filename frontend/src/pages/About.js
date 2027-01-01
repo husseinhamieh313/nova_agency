@@ -1,6 +1,8 @@
 import React from 'react';
 import useMeta from '../lib/useMeta';
 import site from '../data/site';
+import { aboutPhoto } from '../data/photos';
+import PhotoBand from '../components/PhotoBand';
 import LitText from '../components/LitText';
 import SceneHead from '../components/SceneHead';
 import cupsWide from '../assets/scenes/cups.webp';
@@ -12,6 +14,8 @@ const values = [
   { title: 'Finished properly', text: 'The small things get the same care as the big ones. Nothing ships half done.' },
   { title: 'Curious by habit', text: 'We try new formats and tools early, and keep the ones that help you.' },
 ];
+
+const photos = [aboutPhoto];
 
 const About = () => {
   useMeta(
@@ -63,6 +67,8 @@ const About = () => {
           </dl>
         </div>
       </section>
+
+      <PhotoBand photos={photos} />
 
       <section className="shell py-20 lg:py-28">
         <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">{site.team.length > 1 ? 'The team' : 'Who you’ll talk to'}</h2>
