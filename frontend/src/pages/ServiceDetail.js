@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import { defaultServices } from '../data/services';
-import LiveObject from '../components/LiveObject';
-import ServiceObject from '../components/ServiceObject';
+import RevealHeading from '../components/RevealHeading';
+import ServicePicture, { pictureFor } from '../components/ServicePicture';
 import PageHead from '../components/PageHead';
 
 const ServiceDetail = () => {
@@ -52,16 +52,24 @@ const ServiceDetail = () => {
 
   return (
     <React.Fragment key={slug}>
-      <PageHead
-        title={service.title}
-        aside={
-          <div className="lg:-mb-24 lg:-ml-16">
-            <LiveObject name={slug} draggable className="mx-auto aspect-square w-full max-w-sm lg:max-w-none" />
+      <header className={`relative overflow-clip pt-16 wide:min-h-[min(100svh,860px)] ${pictureFor(slug).tone}`}>
+        <div className="picture-fade wide:absolute wide:inset-0">
+          <ServicePicture
+            slug={slug}
+            wideWhen="(min-width: 768px)"
+            eager
+            className="aspect-square w-full object-cover md:aspect-[16/10] wide:aspect-auto wide:h-full wide:object-right"
+          />
+        </div>
+        <div className="shell relative flex flex-col justify-center pb-14 pt-8 wide:min-h-[calc(min(100svh,860px)-4rem)]">
+          <div className="wide:w-[41%]">
+            <RevealHeading as="h1" className="text-[clamp(2.75rem,5.5vw,5.25rem)]">
+              {service.title}
+            </RevealHeading>
+            <p className="mt-6 max-w-[34ch] text-xl">{service.description}</p>
           </div>
-        }
-      >
-        <p>{service.description}</p>
-      </PageHead>
+        </div>
+      </header>
 
       <div className="shell grid gap-14 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-7">
@@ -111,8 +119,11 @@ const ServiceDetail = () => {
           {others.map((other) => (
             <li key={other.slug}>
               <Link to={`/services/${other.slug}`} className="group block">
-                <div className="overflow-clip bg-nova-400">
-                  <ServiceObject name={other.slug} className="object-pop mx-auto w-full max-w-[340px]" />
+                <div className="overflow-clip">
+                  <ServicePicture
+                    slug={other.slug}
+                    className="aspect-square w-full object-cover transition-transform duration-700 ease-nova group-hover:scale-[1.05]"
+                  />
                 </div>
                 <span className="mt-3 block text-lg font-semibold underline-offset-4 group-hover:underline">{other.title}</span>
               </Link>

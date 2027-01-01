@@ -175,3 +175,17 @@
     display: none;
   }
 }
+
+/* Blend the bottom of a service picture into the panel colour below it. */
+.picture-fade {
+  -webkit-mask-image: linear-gradient(#000 80%, transparent);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5) {
+  .service-panel .picture-fade,
+  header .picture-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

@@ -3,6 +3,8 @@ module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}', './public/index.html'],
   theme: {
     extend: {
+      // Room for a full-screen picture with text beside it.
+      screens: { wide: { raw: '(min-width: 1024px) and (min-aspect-ratio: 7/5)' } },
       colors: {
         // Brand green. 400 is the logo green: a surface for black type.
         // 600 and darker are the only steps that pass AA as text on white.

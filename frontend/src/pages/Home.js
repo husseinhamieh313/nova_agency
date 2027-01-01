@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
 import useMeta from '../lib/useMeta';
 import { defaultServices, usePortfolio, useServices } from '../data/services';
-import LiveObject, { Fallback } from '../components/LiveObject';
-import ServiceObject from '../components/ServiceObject';
+import { Fallback } from '../components/LiveObject';
+import ServicePanels from '../components/ServicePanels';
 import Tape from '../components/Tape';
 import FlareWord from '../components/FlareWord';
 import RevealHeading from '../components/RevealHeading';
@@ -95,65 +95,6 @@ const Hero = () => {
         </div>
       </section>
     </div>
-  );
-};
-
-const ServiceStage = ({ services }) => {
-  const root = useRef(null);
-  const [active, setActive] = useState(0);
-  const current = services[active] || services[0];
-
-  useGSAP(
-    () => {
-      gsap.utils.toArray('.service-step').forEach((step, i) => {
-        ScrollTrigger.create({
-          trigger: step,
-          start: 'top 55%',
-          end: 'bottom 55%',
-          onToggle: (self) => self.isActive && setActive(i),
-        });
-      });
-    },
-    { scope: root, dependencies: [services], revertOnUpdate: true }
-  );
-
-  return (
-    <section ref={root} className="bg-white">
-      <div className="shell grid gap-x-12 lg:grid-cols-12">
-        <ul className="py-16 lg:col-span-6 lg:py-[18vh]">
-          {services.map((service, i) => (
-            <li
-              key={service.slug}
-              className="service-step flex flex-col justify-center border-t-2 border-black py-10 first:border-t-0 lg:min-h-[64vh] lg:border-t-0"
-            >
-              <div className="mb-6 bg-nova-400 lg:hidden">
-                <ServiceObject name={service.slug} className="mx-auto w-full max-w-sm" />
-              </div>
-              <h2
-                className={`display text-[clamp(2.25rem,4.6vw,4.5rem)] transition-colors duration-300 ${
-                  i === active ? '' : 'lg:text-neutral-500'
-                }`}
-              >
-                {service.title}
-              </h2>
-              <p className="mt-5 max-w-[46ch] text-lg text-neutral-800">{service.description}</p>
-              <p className="mt-6">
-                <Link to={`/services/${service.slug}`} className="text-link inline-block py-2">
-                  What’s included in {service.title.toLowerCase()}
-                </Link>
-              </p>
-            </li>
-          ))}
-        </ul>
-        <div className="hidden lg:col-span-6 lg:block">
-          <div className="sticky top-0 flex h-screen items-center py-20">
-            <div className="flex h-full max-h-[720px] w-full items-center justify-center overflow-clip bg-nova-400">
-              <LiveObject name={current.slug} className="aspect-square w-full max-w-full" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 };
 
@@ -272,7 +213,7 @@ const Home = () => {
     <>
       <Hero />
       <Tape first={tapeOne} second={tapeTwo} />
-      <ServiceStage services={services} />
+      <ServicePanels services={services} />
       <Work />
       <Portal />
     </>

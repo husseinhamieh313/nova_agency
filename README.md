@@ -44,6 +44,7 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Public pages animate with GSAP (`frontend/src/lib/gsap.js`). Every effect switches off for visitors who prefer reduced motion.
 - Contact details, team and stats: `frontend/src/data/site.js`. Logo: `frontend/src/components/Logo.js`.
 - 3D service objects: `frontend/src/three/models.js`. They load after the page; stills in `frontend/src/assets/objects` cover cards and devices without WebGL.
+- Service pictures: `frontend/src/assets/services`, a wide and a square crop for each service, used through `components/ServicePicture.js`. Replace a file there to swap a picture. Services added in the admin reuse the closest picture.
 - Portfolio covers are generated until a project has an `image` in the database.
 
 ## Setup Instructions
