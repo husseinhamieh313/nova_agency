@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import { defaultServices } from '../data/services';
-import RevealHeading from '../components/RevealHeading';
+import SceneHead from '../components/SceneHead';
 import ServicePicture, { pictureFor } from '../components/ServicePicture';
 import PageHead from '../components/PageHead';
 
@@ -52,24 +52,9 @@ const ServiceDetail = () => {
 
   return (
     <React.Fragment key={slug}>
-      <header className={`relative overflow-clip pt-16 wide:min-h-[min(100svh,860px)] ${pictureFor(slug).tone}`}>
-        <div className="picture-fade wide:absolute wide:inset-0">
-          <ServicePicture
-            slug={slug}
-            wideWhen="(min-width: 768px)"
-            eager
-            className="aspect-square w-full object-cover md:aspect-[16/10] wide:aspect-auto wide:h-full wide:object-right"
-          />
-        </div>
-        <div className="shell relative flex flex-col justify-center pb-14 pt-8 wide:min-h-[calc(min(100svh,860px)-4rem)]">
-          <div className="wide:w-[41%]">
-            <RevealHeading as="h1" className="text-[clamp(2.75rem,5.5vw,5.25rem)]">
-              {service.title}
-            </RevealHeading>
-            <p className="mt-6 max-w-[34ch] text-xl">{service.description}</p>
-          </div>
-        </div>
-      </header>
+      <SceneHead picture={pictureFor(slug)} tone={pictureFor(slug).tone} title={service.title}>
+        {service.description}
+      </SceneHead>
 
       <div className="shell grid gap-14 py-16 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-7">
@@ -100,10 +85,6 @@ const ServiceDetail = () => {
               <div>
                 <dt className="text-neutral-300">Delivery</dt>
                 <dd className="mt-1 text-lg font-semibold">1 to 4 weeks</dd>
-              </div>
-              <div>
-                <dt className="text-neutral-300">Team on your project</dt>
-                <dd className="mt-1 text-lg font-semibold">2 to 5 people</dd>
               </div>
             </dl>
             <Link to={`/contact?service=${encodeURIComponent(service.title)}`} className="btn btn-green mt-8 w-full">

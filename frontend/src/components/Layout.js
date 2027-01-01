@@ -7,7 +7,7 @@ import site from '../data/site';
 import { defaultServices } from '../data/services';
 import FlareWord from './FlareWord';
 import Logo from './Logo';
-import RevealHeading from './RevealHeading';
+import Launch from './Launch';
 
 const navLinks = [
   { path: '/services', label: 'Services' },
@@ -182,23 +182,7 @@ const Layout = () => {
       <main id="main" ref={main} tabIndex={-1} className="outline-none">
         <Suspense fallback={<div className="min-h-screen bg-nova-400" />}>
           <Outlet />
-          {showCta && (
-            <section key={`cta-${pathname}`} className="bg-nova-400">
-              <div className="shell grid items-end gap-10 py-20 lg:grid-cols-12 lg:py-32">
-                <RevealHeading onScroll className="text-[clamp(2.75rem,8vw,7rem)] lg:col-span-8">
-                  What are you launching?
-                </RevealHeading>
-                <div className="lg:col-span-4">
-                  <p className="mb-6 max-w-[40ch] text-lg">
-                    Tell us what it is and when it goes live. We reply within 24 hours.
-                  </p>
-                  <Link to="/contact" className="btn btn-black text-lg">
-                    Start a project
-                  </Link>
-                </div>
-              </div>
-            </section>
-          )}
+          {showCta && <Launch key={`cta-${pathname}`} />}
         </Suspense>
       </main>
 

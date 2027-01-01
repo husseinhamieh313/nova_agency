@@ -1,8 +1,10 @@
 import React from 'react';
 import useMeta from '../lib/useMeta';
 import site from '../data/site';
-import LiveObject from '../components/LiveObject';
-import PageHead from '../components/PageHead';
+import LitText from '../components/LitText';
+import SceneHead from '../components/SceneHead';
+import cupsWide from '../assets/scenes/cups.webp';
+import cupsSquare from '../assets/scenes/cups-square.webp';
 
 const values = [
   { title: 'Results first', text: 'We agree on what the work has to achieve before we start, and we measure it after.' },
@@ -14,24 +16,22 @@ const values = [
 const About = () => {
   useMeta(
     'About | NOVA Agency',
-    'NOVA Agency was founded in 2020 as a team of three. Meet the people behind the social, content, web and brand work.'
+    'NOVA is a new digital agency covering social, content, marketing, web, brand and photography.'
   );
 
   return (
     <>
-      <PageHead
-        tone="bg-white"
-        title="Started by three people in 2020."
-        aside={<LiveObject name="brand-strategy" draggable className="mx-auto aspect-square w-full max-w-md" />}
-      />
+      <SceneHead picture={{ wide: cupsWide, square: cupsSquare }} tone="bg-[#eef0ee] text-black" size="text-[clamp(2.75rem,5.2vw,4.5rem)]" title="Coffee first. Then your launch.">
+        Nova is a new agency for brands that want to be noticed.
+      </SceneHead>
 
       <section className="bg-nova-400">
         <div className="shell grid gap-10 py-20 lg:grid-cols-12 lg:py-32">
-        <p className="display text-[clamp(2rem,4.4vw,4.25rem)] !leading-[1.06] lg:col-span-7">
+        <LitText className="text-[clamp(2rem,4.4vw,4.25rem)] !leading-[1.06] lg:col-span-7">
           The idea was simple: help businesses do well online, and make it look good.
-        </p>
+        </LitText>
         <div className="space-y-5 text-lg lg:col-span-4 lg:col-start-9">
-          <p>Since then we’ve grown into a full-service digital agency covering social, content, marketing, web, brand and photography.</p>
+          <p>Social, content, marketing, web, brand and photography sit in one place, so nothing gets lost between five suppliers.</p>
           <p>We pair creative work with the numbers behind it. You see what we’re doing, why we’re doing it, and how it performs.</p>
         </div>
         </div>
@@ -65,7 +65,7 @@ const About = () => {
       </section>
 
       <section className="shell py-20 lg:py-28">
-        <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">The team</h2>
+        <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">{site.team.length > 1 ? 'The team' : 'Who you’ll talk to'}</h2>
         <ul className="mt-10 lg:mt-14">
           {site.team.map((member) => (
             <li

@@ -22,7 +22,7 @@ const Login = () => {
   };
 
   return (
-    <AuthShell title="Sign in to your projects.">
+    <AuthShell prop="laptop" title="Sign in to your projects.">
       <form onSubmit={onSubmit} className="space-y-6">
         <Field label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={onChange} />
         <PasswordField label="Password" name="password" autoComplete="current-password" value={form.password} onChange={onChange} />

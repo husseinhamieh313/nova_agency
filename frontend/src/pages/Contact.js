@@ -3,10 +3,19 @@ import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import site from '../data/site';
+import Prop, { Rocket } from '../components/Prop';
 import Field from '../components/Field';
 import RevealHeading from '../components/RevealHeading';
 
 const empty = { name: '', email: '', phone: '', subject: '', message: '' };
+
+// Plays once when a message is sent.
+const Liftoff = () => (
+  <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <Rocket className="liftoff absolute bottom-[6%] left-[64%] h-[46%]" />
+    <Prop name="smoke" eager className="liftoff-smoke absolute aspect-[1360/353] -bottom-6 left-[-10%] w-[120%] max-w-none" />
+  </div>
+);
 
 const Contact = () => {
   const [params] = useSearchParams();
@@ -74,9 +83,10 @@ const Contact = () => {
 
       <div className="px-5 py-12 sm:px-8 lg:pb-24 lg:pl-12 lg:pr-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:pt-36">
           {status === 'sent' ? (
-            <div role="status" className="bg-nova-400 p-8 sm:p-12">
+            <div role="status" className="relative min-h-[560px] overflow-clip bg-nova-400 p-8 sm:p-12">
+              <Liftoff />
               <h2 className="display text-4xl sm:text-5xl">Message sent.</h2>
-              <p className="mb-8 mt-4 max-w-[44ch] text-lg">
+              <p className="relative mb-8 mt-4 max-w-[44ch] text-lg">
                 It’s with the team now. Expect a reply by email within 24 hours.
               </p>
               <button type="button" onClick={() => setStatus('idle')} className="btn btn-black">

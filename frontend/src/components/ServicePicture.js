@@ -1,5 +1,6 @@
 import React from 'react';
-import { objectName } from './ServiceObject';
+import objectName from '../lib/objectName';
+import Scene from './Scene';
 import socialWide from '../assets/services/social-media.webp';
 import socialSquare from '../assets/services/social-media-square.webp';
 import contentWide from '../assets/services/content-creation.webp';
@@ -30,27 +31,9 @@ const pictures = {
 
 export const pictureFor = (slug) => pictures[objectName(slug)];
 
-// `wideWhen` is the media query that switches from the square crop to the wide one.
-const ServicePicture = ({ slug, wideWhen, eager = false, className = '' }) => {
+const ServicePicture = ({ slug, ...rest }) => {
   const { wide, square } = pictureFor(slug);
-  const image = (
-    <img
-      src={square}
-      alt=""
-      width="1000"
-      height="1000"
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      className={className}
-    />
-  );
-  if (!wideWhen) return image;
-  return (
-    <picture>
-      <source media={wideWhen} srcSet={wide} width="1920" height="1200" />
-      {image}
-    </picture>
-  );
+  return <Scene wide={wide} square={square} {...rest} />;
 };
 
 export default ServicePicture;

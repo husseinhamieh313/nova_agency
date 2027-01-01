@@ -4,16 +4,18 @@ import { Flip, ScrollTrigger, gsap, motionOk, useGSAP } from '../lib/gsap';
 import useMeta from '../lib/useMeta';
 import { usePortfolio } from '../data/services';
 import PageHead from '../components/PageHead';
-import WorkTile, { categoryLabel } from '../components/WorkTile';
+import WorkTile, { categoryLabel, isConcept } from '../components/WorkTile';
 
 const Portfolio = () => {
   const { items, loading } = usePortfolio();
   const [filter, setFilter] = useState('all');
   const grid = useRef(null);
   const before = useRef(null);
-  useMeta('Portfolio | NOVA Agency', 'Branding, social media, web and marketing projects by NOVA Agency.');
+  useMeta('Portfolio | NOVA Agency', 'Branding, social media, web and marketing ideas by NOVA Agency.');
 
   const categories = [...new Set(items.map((item) => item.category).filter(Boolean))];
+
+  const onlyConcepts = items.every(isConcept);
 
   const choose = (next) => {
     before.current = Flip.getState('[data-tile]');
@@ -37,7 +39,9 @@ const Portfolio = () => {
 
   return (
     <>
-      <PageHead tone="bg-black text-nova-400" title="Work we’ve put out there." />
+      <PageHead tone="bg-black text-nova-400" title={onlyConcepts ? 'What we’d make for you.' : 'Work we’ve put out there.'}>
+        {onlyConcepts && <p className="text-white">Concept projects for made-up clients, to show how we think.</p>}
+      </PageHead>
 
       <div className="shell min-h-[50vh] py-12 lg:py-20">
         {loading && <p role="status" className="text-lg">Loading projects</p>}
@@ -73,14 +77,14 @@ const Portfolio = () => {
         )}
 
         <div ref={grid} className="grid gap-x-10 gap-y-14 md:grid-cols-2">
-          {items.map((item, i) => (
+          {items.map((item) => (
             <div
               key={item.id}
               data-tile
               data-flip-id={item.id}
               style={{ display: filter === 'all' || filter === item.category ? undefined : 'none' }}
             >
-              <WorkTile item={item} index={i} heading="h2" />
+              <WorkTile item={item} heading="h2" />
             </div>
           ))}
         </div>

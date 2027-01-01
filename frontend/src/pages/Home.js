@@ -1,16 +1,15 @@
-import React, { Suspense, lazy, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
+import { gsap, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
 import useMeta from '../lib/useMeta';
 import { defaultServices, usePortfolio, useServices } from '../data/services';
-import { Fallback } from '../components/LiveObject';
+import HeroProps from '../components/HeroProps';
+import { Rocket } from '../components/Prop';
 import ServicePanels from '../components/ServicePanels';
 import Tape from '../components/Tape';
 import FlareWord from '../components/FlareWord';
 import RevealHeading from '../components/RevealHeading';
-import WorkTile from '../components/WorkTile';
-
-const HeroObjects = lazy(() => import('../three/HeroObjects'));
+import WorkReel from '../components/WorkReel';
 
 // Where the middle of the O sits inside its line box, as a share of the height.
 const O_CENTRE = 0.416;
@@ -83,11 +82,7 @@ const Hero = () => {
           <div className="shell">
             <FlareWord intro rest={1} className="pb-6 pt-8" />
           </div>
-          <Fallback still={null}>
-            <Suspense fallback={null}>
-              <HeroObjects handle={objects} />
-            </Suspense>
-          </Fallback>
+          <HeroProps handle={objects} />
         </div>
 
         <div className="hero-burst">
@@ -97,38 +92,6 @@ const Hero = () => {
         </div>
       </section>
     </div>
-  );
-};
-
-const Work = () => {
-  const { items } = usePortfolio();
-  const root = useRef(null);
-
-  useGSAP(
-    () => {
-      if (items.length) ScrollTrigger.refresh();
-    },
-    { dependencies: [items], scope: root }
-  );
-
-  if (!items.length) return null;
-
-  return (
-    <section ref={root} className="bg-black text-white">
-      <div className="shell py-20 lg:py-32">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-20">
-          <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">Recent work</h2>
-          <Link to="/portfolio" className="text-link py-2 text-lg">
-            All projects
-          </Link>
-        </div>
-        <div className="grid gap-x-10 gap-y-14 md:grid-cols-2">
-          {items.slice(0, 4).map((item, i) => (
-            <WorkTile key={item.id} item={item} index={i} dark />
-          ))}
-        </div>
-      </div>
-    </section>
   );
 };
 
@@ -142,21 +105,20 @@ const Portal = () => {
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
         setStage(0);
-        gsap.fromTo(
-          '.portal-fill',
-          { scaleX: 0.02 },
-          {
-            scaleX: 1,
-            ease: 'none',
+        gsap
+          .timeline({
+            defaults: { ease: 'none', duration: 1 },
             scrollTrigger: {
               trigger: '.portal-track',
               start: 'top 85%',
               end: 'top 30%',
               scrub: true,
+              invalidateOnRefresh: true,
               onUpdate: ({ progress }) => setStage(Math.min(3, Math.floor(progress * 3.999))),
             },
-          }
-        );
+          })
+          .fromTo('.portal-fill', { scaleX: 0.12 }, { scaleX: 0.94 }, 0)
+          .fromTo('.portal-rocket', { x: () => -0.82 * root.current.querySelector('.portal-bar').offsetWidth }, { x: 0 }, 0);
         return () => setStage(stages.length - 1);
       });
     },
@@ -179,8 +141,11 @@ const Portal = () => {
           </div>
         </div>
         <div className="portal-track mt-14 lg:mt-20">
-          <div className="h-16 overflow-hidden bg-nova-100 sm:h-24">
-            <div className="portal-fill h-full origin-left bg-nova-400" />
+          <div className="portal-bar relative h-16 bg-nova-100 sm:h-24" aria-hidden="true">
+            <div className="portal-fill h-full origin-left scale-x-[0.94] bg-nova-400" />
+            <div className="portal-rocket absolute right-0 top-1/2 will-change-transform">
+              <Rocket className="relative -mr-2 h-32 -translate-y-1/2 rotate-90 sm:h-52" />
+            </div>
           </div>
           <ol className="mt-4 grid grid-cols-2 gap-y-2 sm:grid-cols-4">
             {stages.map((name, i) => (
@@ -206,6 +171,8 @@ const tapeTwo = defaultServices.slice(3).flatMap((s) => s.features.slice(0, 3));
 
 const Home = () => {
   const services = useServices();
+  const portfolio = usePortfolio().items;
+  const items = useMemo(() => portfolio.slice(0, 4), [portfolio]);
   useMeta(
     'NOVA Agency | Social media, content, web and branding',
     'NOVA is a digital agency for social media, content, marketing, websites, branding and photography, with a client account to follow every project.'
@@ -216,7 +183,7 @@ const Home = () => {
       <Hero />
       <Tape first={tapeOne} second={tapeTwo} />
       <ServicePanels services={services} />
-      <Work />
+      <WorkReel items={items} />
       <Portal />
     </>
   );

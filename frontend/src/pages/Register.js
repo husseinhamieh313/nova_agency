@@ -31,7 +31,7 @@ const Register = () => {
   };
 
   return (
-    <AuthShell title="Create your account.">
+    <AuthShell prop="bag" title="Create your account.">
       <form onSubmit={onSubmit} className="space-y-5">
         <Field label="Full name" name="full_name" autoComplete="name" maxLength={100} value={form.full_name} onChange={onChange} />
         <Field label="Email" name="email" type="email" autoComplete="email" maxLength={100} value={form.email} onChange={onChange} />
