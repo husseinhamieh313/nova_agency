@@ -72,7 +72,7 @@ const Layout = () => {
 
   const dashboard = dashboards[user?.role] || '/';
   const isAuthPage = pathname === '/login' || pathname === '/register';
-  const showCta = !isAuthPage && pathname !== '/contact';
+  const showCta = !isAuthPage && pathname !== '/contact' && !pathname.startsWith('/services/');
 
   return (
     <div className="min-h-screen">

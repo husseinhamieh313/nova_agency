@@ -37,7 +37,7 @@ const Portfolio = () => {
 
   return (
     <>
-      <PageHead title="Work we’ve put out there." />
+      <PageHead tone="bg-black text-nova-400" title="Work we’ve put out there." />
 
       <div className="shell min-h-[50vh] py-12 lg:py-20">
         {loading && <p role="status" className="text-lg">Loading projects</p>}
@@ -73,14 +73,14 @@ const Portfolio = () => {
         )}
 
         <div ref={grid} className="grid gap-x-10 gap-y-14 md:grid-cols-2">
-          {items.map((item) => (
+          {items.map((item, i) => (
             <div
               key={item.id}
               data-tile
               data-flip-id={item.id}
               style={{ display: filter === 'all' || filter === item.category ? undefined : 'none' }}
             >
-              <WorkTile item={item} heading="h2" />
+              <WorkTile item={item} index={i} heading="h2" />
             </div>
           ))}
         </div>

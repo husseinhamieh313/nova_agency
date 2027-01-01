@@ -1,18 +1,23 @@
-import React, { useRef, useState } from 'react';
+import React, { Suspense, lazy, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
 import useMeta from '../lib/useMeta';
-import { usePortfolio, useServices } from '../data/services';
-import BlockScene from '../components/BlockScene';
+import { defaultServices, usePortfolio, useServices } from '../data/services';
+import LiveObject, { Fallback } from '../components/LiveObject';
+import ServiceObject from '../components/ServiceObject';
+import Tape from '../components/Tape';
 import FlareWord from '../components/FlareWord';
 import RevealHeading from '../components/RevealHeading';
 import WorkTile from '../components/WorkTile';
+
+const HeroObjects = lazy(() => import('../three/HeroObjects'));
 
 // Where the middle of the O sits inside its line box, as a share of the height.
 const O_CENTRE = 0.416;
 
 const Hero = () => {
   const track = useRef(null);
+  const objects = useRef(null);
 
   useGSAP(
     () => {
@@ -24,6 +29,7 @@ const Hero = () => {
 
         // The black panel opens from inside the O, wherever the O is right now.
         const open = () => {
+          objects.current?.(light.r);
           const o = track.current.querySelector('[data-letter="O"]').getBoundingClientRect();
           const box = sticky.getBoundingClientRect();
           const x = o.left - box.left + o.width / 2;
@@ -53,7 +59,7 @@ const Hero = () => {
   return (
     <div ref={track} className="hero-track">
       <section className="hero-sticky" data-flare-area>
-        <div className="flex h-[100svh] min-h-[540px] flex-col justify-between overflow-clip bg-nova-400 pt-16">
+        <div className="relative flex h-[100svh] min-h-[540px] flex-col justify-between overflow-clip bg-nova-400 pt-16">
           <div className="shell grid items-end gap-6 pt-8 sm:gap-8 lg:grid-cols-12 lg:pt-14">
             <RevealHeading as="h1" className="text-[clamp(2.75rem,7vw,6.5rem)] lg:col-span-8">
               We make brands hard to miss.
@@ -75,6 +81,11 @@ const Hero = () => {
           <div className="shell">
             <FlareWord intro rest={1} className="pb-6 pt-8" />
           </div>
+          <Fallback still={null}>
+            <Suspense fallback={null}>
+              <HeroObjects handle={objects} />
+            </Suspense>
+          </Fallback>
         </div>
 
         <div className="hero-burst">
@@ -115,8 +126,8 @@ const ServiceStage = ({ services }) => {
               key={service.slug}
               className="service-step flex flex-col justify-center border-t-2 border-black py-10 first:border-t-0 lg:min-h-[64vh] lg:border-t-0"
             >
-              <div className="mb-6 bg-nova-200 lg:hidden">
-                <BlockScene name={service.slug} className="mx-auto w-full max-w-xs" />
+              <div className="mb-6 bg-nova-400 lg:hidden">
+                <ServiceObject name={service.slug} className="mx-auto w-full max-w-sm" />
               </div>
               <h2
                 className={`display text-[clamp(2.25rem,4.6vw,4.5rem)] transition-colors duration-300 ${
@@ -136,8 +147,8 @@ const ServiceStage = ({ services }) => {
         </ul>
         <div className="hidden lg:col-span-6 lg:block">
           <div className="sticky top-0 flex h-screen items-center py-20">
-            <div className="flex h-full max-h-[720px] w-full items-center justify-center bg-nova-200">
-              <BlockScene name={current.slug} className="h-auto max-h-full w-[82%]" />
+            <div className="flex h-full max-h-[720px] w-full items-center justify-center overflow-clip bg-nova-400">
+              <LiveObject name={current.slug} className="aspect-square w-full max-w-full" />
             </div>
           </div>
         </div>
@@ -169,8 +180,8 @@ const Work = () => {
           </Link>
         </div>
         <div className="grid gap-x-10 gap-y-14 md:grid-cols-2">
-          {items.slice(0, 4).map((item) => (
-            <WorkTile key={item.id} item={item} dark />
+          {items.slice(0, 4).map((item, i) => (
+            <WorkTile key={item.id} item={item} index={i} dark />
           ))}
         </div>
       </div>
@@ -246,6 +257,10 @@ const Portal = () => {
   );
 };
 
+// Three things from each service, split over the two bands.
+const tapeOne = defaultServices.slice(0, 3).flatMap((s) => s.features.slice(0, 3));
+const tapeTwo = defaultServices.slice(3).flatMap((s) => s.features.slice(0, 3));
+
 const Home = () => {
   const services = useServices();
   useMeta(
@@ -256,6 +271,7 @@ const Home = () => {
   return (
     <>
       <Hero />
+      <Tape first={tapeOne} second={tapeTwo} />
       <ServiceStage services={services} />
       <Work />
       <Portal />

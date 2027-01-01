@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import { defaultServices } from '../data/services';
-import BlockScene from '../components/BlockScene';
+import LiveObject from '../components/LiveObject';
+import ServiceObject from '../components/ServiceObject';
 import PageHead from '../components/PageHead';
 
 const ServiceDetail = () => {
@@ -53,7 +54,11 @@ const ServiceDetail = () => {
     <React.Fragment key={slug}>
       <PageHead
         title={service.title}
-        aside={<BlockScene name={slug} className="mx-auto w-full max-w-xs bg-nova-200 lg:max-w-none" />}
+        aside={
+          <div className="lg:-mb-24 lg:-ml-16">
+            <LiveObject name={slug} draggable className="mx-auto aspect-square w-full max-w-sm lg:max-w-none" />
+          </div>
+        }
       >
         <p>{service.description}</p>
       </PageHead>
@@ -106,8 +111,8 @@ const ServiceDetail = () => {
           {others.map((other) => (
             <li key={other.slug}>
               <Link to={`/services/${other.slug}`} className="group block">
-                <div className="bg-nova-200 transition-colors duration-300 group-hover:bg-nova-400">
-                  <BlockScene name={other.slug} className="mx-auto w-full max-w-[280px]" />
+                <div className="overflow-clip bg-nova-400">
+                  <ServiceObject name={other.slug} className="object-pop mx-auto w-full max-w-[340px]" />
                 </div>
                 <span className="mt-3 block text-lg font-semibold underline-offset-4 group-hover:underline">{other.title}</span>
               </Link>

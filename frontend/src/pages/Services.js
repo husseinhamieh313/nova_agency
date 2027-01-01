@@ -2,8 +2,18 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import useMeta from '../lib/useMeta';
 import { useServices } from '../data/services';
-import BlockScene from '../components/BlockScene';
 import PageHead from '../components/PageHead';
+import ServiceObject from '../components/ServiceObject';
+
+// Cards alternate wide and narrow so no two rows match.
+const layouts = [
+  { span: 'lg:col-span-7', tone: 'bg-nova-400 text-black' },
+  { span: 'lg:col-span-5', tone: 'bg-nova-200 text-black' },
+  { span: 'lg:col-span-5', tone: 'bg-neutral-200 text-black' },
+  { span: 'lg:col-span-7', tone: 'bg-nova-400 text-black' },
+  { span: 'lg:col-span-7', tone: 'bg-black text-white' },
+  { span: 'lg:col-span-5', tone: 'bg-nova-400 text-black' },
+];
 
 const Services = () => {
   const services = useServices();
@@ -14,34 +24,32 @@ const Services = () => {
 
   return (
     <>
-      <PageHead title="Pick one service, or hand us all of it.">
+      <PageHead tone="bg-white" title="Pick one service, or hand us all of it.">
         <p>Every service has a price range, so you know where you stand before we talk.</p>
       </PageHead>
 
-      <ul className="shell py-10 lg:py-16">
-        {services.map((service) => (
-          <li key={service.slug} className="border-b-2 border-black last:border-b-0">
-            <Link
-              to={`/services/${service.slug}`}
-              className="group grid items-center gap-x-10 gap-y-5 py-10 sm:grid-cols-[180px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_220px] lg:py-12"
-            >
-              <div className="w-40 bg-nova-200 transition-colors duration-300 group-hover:bg-nova-400 sm:w-auto">
-                <BlockScene
+      <ul className="shell grid gap-4 pb-16 lg:grid-cols-12 lg:gap-6 lg:pb-28">
+        {services.map((service, i) => {
+          const { span, tone } = layouts[i % layouts.length];
+          return (
+            <li key={service.slug} className={span}>
+              <Link
+                to={`/services/${service.slug}`}
+                className={`group relative block h-full min-h-[520px] overflow-clip p-6 sm:p-8 lg:min-h-[600px] ${tone}`}
+              >
+                <div className="relative z-10">
+                  <h2 className="display text-[clamp(2.25rem,4.2vw,4rem)]">{service.title}</h2>
+                  <p className="mt-4 max-w-[36ch] text-lg">{service.description}</p>
+                  <p className="mt-4 text-lg font-semibold">{service.price_range}</p>
+                </div>
+                <ServiceObject
                   name={service.slug}
-                  className="w-full transition-transform duration-500 ease-nova group-hover:scale-[1.06]"
+                  className="object-pop absolute -bottom-[7%] -right-[5%] w-[min(80%,420px)]"
                 />
-              </div>
-              <div>
-                <h2 className="display text-[clamp(2rem,4vw,3.75rem)]">{service.title}</h2>
-                <p className="mt-3 max-w-[52ch] text-lg text-neutral-800">{service.description}</p>
-              </div>
-              <div className="sm:col-start-2 lg:col-start-auto lg:text-right">
-                <p className="text-lg font-semibold">{service.price_range}</p>
-                <p className="mt-1 underline decoration-2 underline-offset-4">See what’s included</p>
-              </div>
-            </Link>
-          </li>
-        ))}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </>
   );

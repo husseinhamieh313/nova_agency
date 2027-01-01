@@ -1,6 +1,7 @@
 import React from 'react';
 import useMeta from '../lib/useMeta';
 import site from '../data/site';
+import LiveObject from '../components/LiveObject';
 import PageHead from '../components/PageHead';
 
 const values = [
@@ -18,15 +19,21 @@ const About = () => {
 
   return (
     <>
-      <PageHead title="Started by three people in 2020." />
+      <PageHead
+        tone="bg-white"
+        title="Started by three people in 2020."
+        aside={<LiveObject name="brand-strategy" draggable className="mx-auto aspect-square w-full max-w-md" />}
+      />
 
-      <section className="shell grid gap-10 py-16 lg:grid-cols-12 lg:py-28">
-        <p className="display text-[clamp(1.75rem,3.4vw,3.25rem)] !leading-[1.1] lg:col-span-7">
+      <section className="bg-nova-400">
+        <div className="shell grid gap-10 py-20 lg:grid-cols-12 lg:py-32">
+        <p className="display text-[clamp(2rem,4.4vw,4.25rem)] !leading-[1.06] lg:col-span-7">
           The idea was simple: help businesses do well online, and make it look good.
         </p>
-        <div className="space-y-5 text-lg text-neutral-800 lg:col-span-4 lg:col-start-9">
+        <div className="space-y-5 text-lg lg:col-span-4 lg:col-start-9">
           <p>Since then we’ve grown into a full-service digital agency covering social, content, marketing, web, brand and photography.</p>
           <p>We pair creative work with the numbers behind it. You see what we’re doing, why we’re doing it, and how it performs.</p>
+        </div>
         </div>
       </section>
 

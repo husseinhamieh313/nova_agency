@@ -1,8 +1,8 @@
 import React from 'react';
 import RevealHeading from './RevealHeading';
 
-const PageHead = ({ title, children, aside }) => (
-  <header className="bg-nova-400 pt-16">
+const PageHead = ({ title, children, aside, tone = 'bg-nova-400' }) => (
+  <header className={`${tone} pt-16`}>
     <div className="shell grid items-end gap-10 pb-12 pt-16 lg:grid-cols-12 lg:pb-16 lg:pt-24">
       <div className={aside ? 'lg:col-span-8' : 'lg:col-span-10'}>
         <RevealHeading as="h1" className="text-[clamp(2.75rem,8vw,7rem)]">

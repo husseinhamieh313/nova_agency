@@ -43,7 +43,8 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Headlines use Anybody (its width axis drives the NOVA lettering), body text uses Instrument Sans. Both are self-hosted.
 - Public pages animate with GSAP (`frontend/src/lib/gsap.js`). Every effect switches off for visitors who prefer reduced motion.
 - Contact details, team and stats: `frontend/src/data/site.js`. Logo: `frontend/src/components/Logo.js`.
-- Service illustrations: `frontend/src/components/scenes.js`.
+- 3D service objects: `frontend/src/three/models.js`. They load after the page; stills in `frontend/src/assets/objects` cover cards and devices without WebGL.
+- Portfolio covers are generated until a project has an `image` in the database.
 
 ## Setup Instructions
 

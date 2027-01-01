@@ -60,7 +60,7 @@ const FlareWord = ({ className = '', rest = 1, intro = false }) => {
       );
 
       let alive = true;
-      document.fonts.load('900 100px "Anybody Variable"').finally(() => {
+      document.fonts.load('900 100px "Anybody Variable"', 'NOVA').finally(() => {
         if (!alive) return;
         measure();
         if (!motionOk()) return;

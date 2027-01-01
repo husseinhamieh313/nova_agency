@@ -4,7 +4,7 @@ import axios from 'axios';
 import useMeta from '../lib/useMeta';
 import site from '../data/site';
 import Field from '../components/Field';
-import PageHead from '../components/PageHead';
+import RevealHeading from '../components/RevealHeading';
 
 const empty = { name: '', email: '', phone: '', subject: '', message: '' };
 
@@ -36,13 +36,43 @@ const Contact = () => {
   };
 
   return (
-    <>
-      <PageHead title="Tell us what you’re launching.">
-        <p>We reply within 24 hours.</p>
-      </PageHead>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="bg-nova-400 px-5 pb-12 pt-28 sm:px-8 lg:pb-16 lg:pl-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:pr-12 lg:pt-36">
+        <div className="lg:sticky lg:top-28">
+          <RevealHeading as="h1" className="text-[clamp(2.75rem,6vw,5.5rem)]">
+            Tell us what you’re launching.
+          </RevealHeading>
+          <p className="mt-6 text-lg sm:text-xl">We reply within 24 hours.</p>
+          <dl className="mt-12 grid gap-x-8 gap-y-6 text-lg sm:grid-cols-2">
+            <div>
+              <dt className="font-normal">Email</dt>
+              <dd>
+                <a href={`mailto:${site.email}`} className="text-link inline-block break-all py-1">{site.email}</a>
+                <br />
+                <a href={`mailto:${site.supportEmail}`} className="text-link inline-block break-all py-1">{site.supportEmail}</a>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-normal">Phone</dt>
+              <dd>
+                <a href={site.phoneHref} className="text-link inline-block py-1">{site.phone}</a>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-normal">Location</dt>
+              <dd className="font-semibold">{site.location}</dd>
+            </div>
+            <div>
+              <dt className="font-normal">Hours</dt>
+              {site.hours.map((line) => (
+                <dd key={line} className="font-semibold">{line}</dd>
+              ))}
+            </div>
+          </dl>
+        </div>
+      </div>
 
-      <div className="shell grid gap-16 py-16 lg:grid-cols-12 lg:py-24">
-        <div className="lg:col-span-7">
+      <div className="px-5 py-12 sm:px-8 lg:pb-24 lg:pl-12 lg:pr-[max(2rem,calc((100vw-1400px)/2+2rem))] lg:pt-36">
           {status === 'sent' ? (
             <div role="status" className="bg-nova-400 p-8 sm:p-12">
               <h2 className="display text-4xl sm:text-5xl">Message sent.</h2>
@@ -72,36 +102,8 @@ const Contact = () => {
               </button>
             </form>
           )}
-        </div>
-
-        <dl className="space-y-8 text-lg lg:col-span-4 lg:col-start-9">
-          <div>
-            <dt className="text-neutral-700">Email</dt>
-            <dd>
-              <a href={`mailto:${site.email}`} className="text-link inline-block break-all py-1">{site.email}</a>
-              <br />
-              <a href={`mailto:${site.supportEmail}`} className="text-link inline-block break-all py-1">{site.supportEmail}</a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-700">Phone</dt>
-            <dd>
-              <a href={site.phoneHref} className="text-link inline-block py-1">{site.phone}</a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-700">Location</dt>
-            <dd className="font-semibold">{site.location}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-700">Hours</dt>
-            {site.hours.map((line) => (
-              <dd key={line} className="font-semibold">{line}</dd>
-            ))}
-          </div>
-        </dl>
       </div>
-    </>
+    </div>
   );
 };
 
