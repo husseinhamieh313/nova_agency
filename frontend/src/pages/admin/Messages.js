@@ -86,14 +86,14 @@ const AdminMessages = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-slate-900 text-white transition-all duration-300 ${
-        sidebarOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:w-64 lg:translate-x-0'
+      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-black text-white transition-all duration-300 ${
+        sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full invisible lg:visible lg:w-64 lg:translate-x-0'
       }`}>
         <div className="h-full flex flex-col">
           <div className="p-6 flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-nova-500 to-accent-purple rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold">N</span>
+              <div className="w-10 h-10 bg-nova-400 rounded-xl flex items-center justify-center">
+                <span className="font-display font-black text-black">N</span>
               </div>
               <span className="text-xl font-bold">NOVA</span>
             </Link>
@@ -103,7 +103,7 @@ const AdminMessages = () => {
             {sidebarLinks.map((link) => (
               <Link key={link.path} to={link.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  location.pathname === link.path ? 'bg-nova-600 text-white' : 'text-gray-400 hover:bg-slate-800 hover:text-white'
+                  location.pathname === link.path ? 'bg-nova-400 text-black' : 'text-gray-400 hover:bg-neutral-800 hover:text-white'
                 }`}>
                 <link.icon className="w-5 h-5" /><span>{link.label}</span>
               </Link>
@@ -147,7 +147,7 @@ const AdminMessages = () => {
                   {['all', 'new', 'read', 'replied', 'archived'].map(status => (
                     <button key={status} onClick={() => setStatusFilter(status)}
                       className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                        statusFilter === status ? 'bg-nova-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        statusFilter === status ? 'bg-nova-400 text-black' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                       }`}>
                       {status.charAt(0).toUpperCase() + status.slice(1)} ({statusCounts[status]})
                     </button>
@@ -197,7 +197,7 @@ const AdminMessages = () => {
                   <div className="p-6 border-b border-gray-100">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 bg-gradient-to-br from-nova-500 to-accent-purple rounded-full flex items-center justify-center text-white font-bold text-lg">
+                        <div className="w-12 h-12 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold text-lg">
                           {selectedMessage.name.charAt(0)}
                         </div>
                         <div>

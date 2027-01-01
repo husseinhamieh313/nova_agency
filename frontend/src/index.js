@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/instrument-sans/wght.css';
 import './index.css';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
@@ -17,9 +19,9 @@ root.render(
           toastOptions={{
             duration: 4000,
             style: {
-              background: '#1e293b',
+              background: '#000000',
               color: '#fff',
-              borderRadius: '12px',
+              borderRadius: '4px',
             },
           }}
         />

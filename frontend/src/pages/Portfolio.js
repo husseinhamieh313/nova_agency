@@ -1,75 +1,91 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import axios from 'axios';
-import { ExternalLink, Image as ImageIcon } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Flip, ScrollTrigger, gsap, motionOk, useGSAP } from '../lib/gsap';
+import useMeta from '../lib/useMeta';
+import { usePortfolio } from '../data/services';
+import PageHead from '../components/PageHead';
+import WorkTile, { categoryLabel } from '../components/WorkTile';
 
 const Portfolio = () => {
-  const [portfolio, setPortfolio] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { items, loading } = usePortfolio();
+  const [filter, setFilter] = useState('all');
+  const grid = useRef(null);
+  const before = useRef(null);
+  useMeta('Portfolio | NOVA Agency', 'Branding, social media, web and marketing projects by NOVA Agency.');
 
-  useEffect(() => {
-    fetchPortfolio();
-  }, []);
+  const categories = [...new Set(items.map((item) => item.category).filter(Boolean))];
 
-  const fetchPortfolio = async () => {
-    try {
-      const res = await axios.get('/public/portfolio');
-      setPortfolio(res.data);
-    } catch (error) {
-      console.error('Portfolio fetch error:', error);
-    } finally {
-      setLoading(false);
-    }
+  const choose = (next) => {
+    before.current = Flip.getState('[data-tile]');
+    setFilter(next);
   };
 
-  const categories = [...new Set(portfolio.map(p => p.category))];
+  useGSAP(
+    () => {
+      if (before.current && motionOk()) {
+        Flip.from(before.current, {
+          duration: 0.6,
+          ease: 'expo.out',
+          onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.4 }),
+        });
+      }
+      before.current = null;
+      ScrollTrigger.refresh();
+    },
+    { scope: grid, dependencies: [filter, items] }
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-slate-900 py-20 lg:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl lg:text-6xl font-bold text-white mb-6">
-            Our <span className="bg-gradient-to-r from-nova-400 to-accent-purple bg-clip-text text-transparent">Portfolio</span>
-          </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="text-gray-400 max-w-2xl mx-auto text-lg">
-            Explore our latest work and see how we help brands shine online.
-          </motion.p>
-        </div>
-      </div>
+    <>
+      <PageHead title="Work we’ve put out there." />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {portfolio.map((item, index) => (
-            <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}
-              className="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all">
-              <div className="aspect-video bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center relative overflow-hidden">
-                <ImageIcon className="w-12 h-12 text-slate-500" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                {item.project_url && (
-                  <a href={item.project_url} target="_blank" rel="noopener noreferrer"
-                    className="absolute bottom-4 right-4 p-2 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink className="w-5 h-5 text-gray-700" />
-                  </a>
-                )}
-              </div>
-              <div className="p-6">
-                <span className="text-xs font-semibold text-nova-600 uppercase tracking-wider">{item.category}</span>
-                <h3 className="font-bold text-gray-900 text-lg mt-2 mb-2">{item.title}</h3>
-                <p className="text-gray-600 text-sm">{item.description}</p>
-                {item.client_name && <p className="text-sm text-gray-500 mt-3">Client: {item.client_name}</p>}
-              </div>
-            </motion.div>
-          ))}
-          {portfolio.length === 0 && (
-            <div className="col-span-full text-center py-12 text-gray-500">
-              <ImageIcon className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-              <p className="text-lg">Portfolio items coming soon</p>
+      <div className="shell min-h-[50vh] py-12 lg:py-20">
+        {loading && <p role="status" className="text-lg">Loading projects</p>}
+
+        {!loading && items.length === 0 && (
+          <div className="max-w-[50ch]">
+            <h2 className="display text-3xl sm:text-4xl">Projects are on their way here.</h2>
+            <p className="mb-6 mt-4 text-lg text-neutral-800">
+              Ask us for examples in your industry and we’ll send them to you directly.
+            </p>
+            <Link to="/contact" className="btn btn-black btn-on-white">
+              Ask for examples
+            </Link>
+          </div>
+        )}
+
+        {categories.length > 1 && (
+          <div role="group" aria-label="Filter projects" className="mb-12 flex flex-wrap gap-2">
+            {['all', ...categories].map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={filter === category}
+                onClick={() => choose(category)}
+                className={`min-h-[44px] rounded px-5 font-semibold transition-colors duration-200 ${
+                  filter === category ? 'bg-black text-nova-400' : 'bg-nova-100 hover:bg-nova-300'
+                }`}
+              >
+                {category === 'all' ? 'All' : categoryLabel(category)}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div ref={grid} className="grid gap-x-10 gap-y-14 md:grid-cols-2">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              data-tile
+              data-flip-id={item.id}
+              style={{ display: filter === 'all' || filter === item.category ? undefined : 'none' }}
+            >
+              <WorkTile item={item} heading="h2" />
             </div>
-          )}
+          ))}
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

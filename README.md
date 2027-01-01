@@ -33,9 +33,17 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Proper logout redirect to homepage
 
 ## Tech Stack
-- **Frontend**: React 18, Tailwind CSS, Framer Motion, Lucide Icons
+- **Frontend**: React 18, Tailwind CSS, GSAP, Framer Motion (dashboards), Lucide Icons
 - **Backend**: Node.js, Express, MySQL2
 - **Database**: MySQL (XAMPP compatible)
+
+## Design
+
+- Brand green `#3cf24a` is a surface for black type, like the logo. The scale lives in `frontend/tailwind.config.js`.
+- Headlines use Anybody (its width axis drives the NOVA lettering), body text uses Instrument Sans. Both are self-hosted.
+- Public pages animate with GSAP (`frontend/src/lib/gsap.js`). Every effect switches off for visitors who prefer reduced motion.
+- Contact details, team and stats: `frontend/src/data/site.js`. Logo: `frontend/src/components/Logo.js`.
+- Service illustrations: `frontend/src/components/scenes.js`.
 
 ## Setup Instructions
 

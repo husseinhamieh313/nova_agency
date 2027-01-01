@@ -1,123 +1,121 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import toast from 'react-hot-toast';
-import { ArrowLeft, Check, ArrowRight, Star, Clock, DollarSign, Users } from 'lucide-react';
+import useMeta from '../lib/useMeta';
+import { defaultServices } from '../data/services';
+import BlockScene from '../components/BlockScene';
+import PageHead from '../components/PageHead';
 
 const ServiceDetail = () => {
   const { slug } = useParams();
-  const [service, setService] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const fallback = defaultServices.find((s) => s.slug === slug);
+  const [result, setResult] = useState({ slug: null, service: null, missing: false });
 
   useEffect(() => {
-    fetchService();
-  }, [slug]);
+    const controller = new AbortController();
+    axios
+      .get(`/public/services/${encodeURIComponent(slug)}`, { signal: controller.signal })
+      .then(({ data }) => setResult({ slug, service: data, missing: false }))
+      .catch((error) => {
+        if (axios.isCancel(error)) return;
+        // Only a real 404 means the service is gone; otherwise keep the default copy.
+        setResult({ slug, service: null, missing: error.response?.status === 404 || !fallback });
+      });
+    return () => controller.abort();
+  }, [slug, fallback]);
 
-  const fetchService = async () => {
-    try {
-      const res = await axios.get(`/public/services/${slug}`);
-      setService(res.data);
-    } catch (error) {
-      toast.error('Service not found');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fresh = result.slug === slug;
+  const missing = fresh && result.missing;
+  const service = missing ? null : (fresh && result.service) || fallback;
 
-  if (loading) {
+  useMeta(
+    `${service?.title || 'Service'} | NOVA Agency`,
+    service?.description || 'Services from NOVA Agency.'
+  );
+
+  if (missing) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-nova-200 border-t-nova-600 rounded-full animate-spin" />
-      </div>
+      <PageHead title="We don’t offer that one.">
+        <p className="mb-6">This service may have been renamed or removed.</p>
+        <Link to="/services" className="btn btn-black">
+          See all services
+        </Link>
+      </PageHead>
     );
   }
 
-  if (!service) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">Service Not Found</h2>
-          <Link to="/services" className="btn-primary">View All Services</Link>
-        </div>
-      </div>
-    );
-  }
+  if (!service) return <div className="min-h-screen bg-nova-400" role="status" aria-label="Loading service" />;
+
+  const features = Array.isArray(service.features) ? service.features : [];
+  const others = defaultServices.filter((s) => s.slug !== slug).slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-slate-900 py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link to="/services" className="inline-flex items-center gap-2 text-gray-400 hover:text-white mb-8 transition-colors">
-            <ArrowLeft className="w-5 h-5" /> Back to Services
-          </Link>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="w-16 h-16 bg-gradient-to-br from-nova-500 to-accent-purple rounded-2xl flex items-center justify-center mb-6">
-              <span className="text-3xl">{service.icon === 'share-2' ? '🔗' : service.icon === 'camera' ? '📷' : service.icon === 'trending-up' ? '📈' : service.icon === 'code' ? '💻' : service.icon === 'target' ? '🎯' : service.icon === 'aperture' ? '📸' : '⚡'}</span>
-            </div>
-            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-4">{service.title}</h1>
-            <p className="text-gray-400 text-lg max-w-2xl">{service.description}</p>
-          </motion.div>
+    <React.Fragment key={slug}>
+      <PageHead
+        title={service.title}
+        aside={<BlockScene name={slug} className="mx-auto w-full max-w-xs bg-nova-200 lg:max-w-none" />}
+      >
+        <p>{service.description}</p>
+      </PageHead>
+
+      <div className="shell grid gap-14 py-16 lg:grid-cols-12 lg:py-24">
+        <div className="lg:col-span-7">
+          <p className="max-w-[58ch] text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
+            {service.long_description || service.description}
+          </p>
+          {features.length > 0 && (
+            <>
+              <h2 className="display mt-14 text-3xl sm:text-4xl">What’s included</h2>
+              <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
+                {features.map((feature) => (
+                  <li key={feature} className="border-b border-black py-4 text-lg font-medium">
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
+
+        <aside className="lg:col-span-4 lg:col-start-9">
+          <div className="bg-black p-8 text-white lg:sticky lg:top-24">
+            <dl className="space-y-5">
+              <div>
+                <dt className="text-neutral-300">Price range</dt>
+                <dd className="display mt-1 text-3xl text-nova-400">{service.price_range}</dd>
+              </div>
+              <div>
+                <dt className="text-neutral-300">Delivery</dt>
+                <dd className="mt-1 text-lg font-semibold">1 to 4 weeks</dd>
+              </div>
+              <div>
+                <dt className="text-neutral-300">Team on your project</dt>
+                <dd className="mt-1 text-lg font-semibold">2 to 5 people</dd>
+              </div>
+            </dl>
+            <Link to={`/contact?service=${encodeURIComponent(service.title)}`} className="btn btn-green mt-8 w-full">
+              Ask about this service
+            </Link>
+          </div>
+        </aside>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-        <div className="grid lg:grid-cols-3 gap-12">
-          <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">What We Offer</h2>
-            <p className="text-gray-600 leading-relaxed mb-8">{service.long_description || service.description}</p>
-
-            {service.features && Array.isArray(service.features) && (
-              <div className="mb-8">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">Key Features</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {service.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-3 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                      <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Check className="w-5 h-5 text-green-600" />
-                      </div>
-                      <span className="text-gray-700 font-medium">{feature}</span>
-                    </div>
-                  ))}
+      <section className="shell pb-20 lg:pb-28">
+        <h2 className="display text-3xl sm:text-4xl">Other services</h2>
+        <ul className="mt-8 grid gap-8 sm:grid-cols-3">
+          {others.map((other) => (
+            <li key={other.slug}>
+              <Link to={`/services/${other.slug}`} className="group block">
+                <div className="bg-nova-200 transition-colors duration-300 group-hover:bg-nova-400">
+                  <BlockScene name={other.slug} className="mx-auto w-full max-w-[280px]" />
                 </div>
-              </div>
-            )}
-          </div>
-
-          <div>
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 sticky top-24">
-              <h3 className="text-xl font-bold text-gray-900 mb-6">Service Details</h3>
-              <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-3">
-                  <DollarSign className="w-5 h-5 text-nova-600" />
-                  <div>
-                    <p className="text-sm text-gray-500">Price Range</p>
-                    <p className="font-semibold text-gray-900">{service.price_range}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Clock className="w-5 h-5 text-nova-600" />
-                  <div>
-                    <p className="text-sm text-gray-500">Delivery Time</p>
-                    <p className="font-semibold text-gray-900">1-4 weeks</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Users className="w-5 h-5 text-nova-600" />
-                  <div>
-                    <p className="text-sm text-gray-500">Team Size</p>
-                    <p className="font-semibold text-gray-900">2-5 experts</p>
-                  </div>
-                </div>
-              </div>
-              <Link to="/contact" className="btn-primary w-full flex items-center justify-center gap-2">
-                Get Started <ArrowRight className="w-5 h-5" />
+                <span className="mt-3 block text-lg font-semibold underline-offset-4 group-hover:underline">{other.title}</span>
               </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </React.Fragment>
   );
 };
 

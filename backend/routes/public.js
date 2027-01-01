@@ -2,6 +2,12 @@ const express = require('express');
 const pool = require('../config/db');
 const router = express.Router();
 
+// MySQL returns JSON columns already parsed; MariaDB (XAMPP) returns a string.
+const parseFeatures = (value) => {
+  if (Array.isArray(value)) return value;
+  try { return JSON.parse(value) || []; } catch (e) { return []; }
+};
+
 // Get all services
 router.get('/services', async (req, res) => {
   try {
@@ -10,7 +16,7 @@ router.get('/services', async (req, res) => {
     );
     // Parse JSON features
     services.forEach(s => {
-      try { s.features = JSON.parse(s.features); } catch(e) { s.features = []; }
+      s.features = parseFeatures(s.features);
     });
     res.json(services);
   } catch (error) {
@@ -28,7 +34,7 @@ router.get('/services/:slug', async (req, res) => {
     if (services.length === 0) {
       return res.status(404).json({ message: 'Service not found' });
     }
-    try { services[0].features = JSON.parse(services[0].features); } catch(e) { services[0].features = []; }
+    services[0].features = parseFeatures(services[0].features);
     res.json(services[0]);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });

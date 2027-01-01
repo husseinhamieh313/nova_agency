@@ -1,222 +1,265 @@
-import React, { useEffect, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { 
-  ArrowRight, TrendingUp, Users, Award, Globe, 
-  Share2, Camera, Code, Target, Palette, Zap, BarChart3
-} from 'lucide-react';
-import axios from 'axios';
+import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from '../lib/gsap';
+import useMeta from '../lib/useMeta';
+import { usePortfolio, useServices } from '../data/services';
+import BlockScene from '../components/BlockScene';
+import FlareWord from '../components/FlareWord';
+import RevealHeading from '../components/RevealHeading';
+import WorkTile from '../components/WorkTile';
 
-const Home = () => {
-  const [stats, setStats] = useState({ users: 0, projects: 0, revenue: 0 });
+// Where the middle of the O sits inside its line box, as a share of the height.
+const O_CENTRE = 0.416;
 
-  useEffect(() => {
-    fetchStats();
-  }, []);
+const Hero = () => {
+  const track = useRef(null);
 
-  const fetchStats = async () => {
-    try {
-      const res = await axios.get('/public/services');
-      // Using mock stats for display while real endpoint response is available
-      setStats({ users: 150, projects: 320, revenue: 2500000 });
-    } catch (error) {
-      console.error('Stats fetch error:', error);
-    }
-  };
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        const burst = track.current.querySelector('.hero-burst');
+        const sticky = track.current.querySelector('.hero-sticky');
+        const split = SplitText.create('.hero-statement', { type: 'words' });
+        const light = { r: 0 };
 
-  const services = [
-    { icon: Share2, title: 'Social Media', desc: 'Strategic content & engagement', color: 'from-blue-500 to-cyan-500', link: '/services/social-media' },
-    { icon: Camera, title: 'Content Creation', desc: 'Visual storytelling that converts', color: 'from-purple-500 to-pink-500', link: '/services/content-creation' },
-    { icon: BarChart3, title: 'Digital Marketing', desc: 'Data-driven growth campaigns', color: 'from-orange-500 to-red-500', link: '/services/digital-marketing' },
-    { icon: Code, title: 'Web Development', desc: 'Custom websites & applications', color: 'from-green-500 to-teal-500', link: '/services/web-development' },
-    { icon: Target, title: 'Brand Strategy', desc: 'Identity that stands out', color: 'from-indigo-500 to-purple-500', link: '/services/brand-strategy' },
-    { icon: Palette, title: 'Photography', desc: 'Professional visual content', color: 'from-pink-500 to-rose-500', link: '/services/photography' },
-  ];
+        // The black panel opens from inside the O, wherever the O is right now.
+        const open = () => {
+          const o = track.current.querySelector('[data-letter="O"]').getBoundingClientRect();
+          const box = sticky.getBoundingClientRect();
+          const x = o.left - box.left + o.width / 2;
+          const y = o.top - box.top + o.height * O_CENTRE;
+          const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+          burst.style.clipPath = `circle(${(light.r * reach).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+        };
 
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0 }
-  };
+        gsap
+          .timeline({
+            defaults: { ease: 'none' },
+            scrollTrigger: { trigger: track.current, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+          })
+          .to(light, { r: 1.02, duration: 1, ease: 'power2.in', onUpdate: open })
+          .fromTo(split.words, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.05 }, 0.85)
+          .to({}, { duration: 0.25 });
+
+        return () => {
+          split.revert();
+          burst.style.clipPath = '';
+        };
+      });
+    },
+    { scope: track }
+  );
 
   return (
-    <div>
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center overflow-hidden bg-slate-900">
-        {/* Background Effects */}
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-10 w-72 h-72 bg-nova-500/20 rounded-full blur-3xl animate-pulse-slow"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent-purple/20 rounded-full blur-3xl animate-pulse-slow"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-nova-400/10 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeInUp}
-              transition={{ duration: 0.6 }}
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-nova-500/10 border border-nova-500/20 rounded-full text-nova-400 text-sm font-medium mb-6">
-                <Zap className="w-4 h-4" />
-                Digital Growth Partner
-              </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-white leading-tight mb-6">
-                We Build{' '}
-                <span className="bg-gradient-to-r from-nova-400 to-accent-purple bg-clip-text text-transparent">
-                  Digital Success
-                </span>
-              </h1>
-              <p className="text-lg text-gray-400 mb-8 max-w-lg leading-relaxed">
-                From social media mastery to cutting-edge web development, we transform your brand into a digital powerhouse that captures attention and drives results.
+    <div ref={track} className="hero-track">
+      <section className="hero-sticky" data-flare-area>
+        <div className="flex h-[100svh] min-h-[540px] flex-col justify-between overflow-clip bg-nova-400 pt-16">
+          <div className="shell grid items-end gap-6 pt-8 sm:gap-8 lg:grid-cols-12 lg:pt-14">
+            <RevealHeading as="h1" className="text-[clamp(2.75rem,7vw,6.5rem)] lg:col-span-8">
+              We make brands hard to miss.
+            </RevealHeading>
+            <div className="lg:col-span-4">
+              <p className="mb-6 max-w-[38ch] text-lg sm:text-xl">
+                Social, content, ads, websites, branding and photography from one team.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <Link to="/services" className="btn-primary inline-flex items-center gap-2">
-                  Explore Services
-                  <ArrowRight className="w-5 h-5" />
+              <div className="flex flex-wrap gap-3">
+                <Link to="/contact" className="btn btn-black">
+                  Start a project
                 </Link>
-                <Link to="/contact" className="px-6 py-3 border border-gray-600 text-white rounded-xl hover:bg-white/5 transition-all">
-                  Get in Touch
-                </Link>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={fadeInUp}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative hidden lg:block"
-            >
-              <div className="relative">
-                <div className="absolute -inset-4 bg-gradient-to-r from-nova-500 to-accent-purple rounded-3xl opacity-20 blur-2xl"></div>
-                <div className="relative bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 rounded-3xl p-8">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-slate-700/50 rounded-2xl p-4">
-                      <div className="text-3xl font-bold text-white mb-1">150+</div>
-                      <div className="text-sm text-gray-400">Happy Clients</div>
-                    </div>
-                    <div className="bg-slate-700/50 rounded-2xl p-4">
-                      <div className="text-3xl font-bold text-white mb-1">320+</div>
-                      <div className="text-sm text-gray-400">Projects Done</div>
-                    </div>
-                    <div className="bg-slate-700/50 rounded-2xl p-4">
-                      <div className="text-3xl font-bold text-white mb-1">98%</div>
-                      <div className="text-sm text-gray-400">Success Rate</div>
-                    </div>
-                    <div className="bg-slate-700/50 rounded-2xl p-4">
-                      <div className="text-3xl font-bold text-white mb-1">24/7</div>
-                      <div className="text-sm text-gray-400">Support</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Services Section */}
-      <section className="py-20 lg:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeInUp}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl lg:text-5xl font-bold text-gray-900 mb-4">
-              Our <span className="gradient-text">Services</span>
-            </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Comprehensive digital solutions tailored to elevate your brand and accelerate growth
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-            {services.map((service, index) => (
-              <motion.div
-                key={service.title}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeInUp}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Link to={service.link} className="block group">
-                  <div className="bg-gray-50 rounded-2xl p-8 card-hover border border-gray-100 h-full">
-                    <div className={`w-14 h-14 bg-gradient-to-br ${service.color} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                      <service.icon className="w-7 h-7 text-white" />
-                    </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-2">{service.title}</h3>
-                    <p className="text-gray-600 mb-4">{service.desc}</p>
-                    <div className="flex items-center text-nova-600 font-medium text-sm">
-                      Learn More <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-20 bg-gradient-to-br from-slate-900 to-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {[
-              { icon: Users, value: '150+', label: 'Active Clients' },
-              { icon: TrendingUp, value: '320+', label: 'Projects Completed' },
-              { icon: Award, value: '98%', label: 'Client Satisfaction' },
-              { icon: Globe, value: '25+', label: 'Countries Served' },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeInUp}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <stat.icon className="w-8 h-8 text-nova-400 mx-auto mb-4" />
-                <div className="text-3xl lg:text-4xl font-bold text-white mb-2">{stat.value}</div>
-                <div className="text-gray-400">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 lg:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative bg-gradient-to-br from-nova-600 to-accent-purple rounded-3xl p-8 lg:p-16 overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-
-            <div className="relative text-center">
-              <h2 className="text-3xl lg:text-5xl font-bold text-white mb-6">
-                Ready to Grow Your Brand?
-              </h2>
-              <p className="text-nova-100 max-w-2xl mx-auto mb-8 text-lg">
-                Let's create something extraordinary together. Our team is ready to transform your digital presence.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link to="/contact" className="bg-white text-nova-700 px-8 py-4 rounded-xl font-semibold hover:bg-gray-100 transition-all shadow-lg">
-                  Start a Project
-                </Link>
-                <Link to="/portfolio" className="border-2 border-white text-white px-8 py-4 rounded-xl font-semibold hover:bg-white/10 transition-all">
-                  View Our Work
+                <Link to="/services" className="btn btn-line">
+                  See services
                 </Link>
               </div>
             </div>
           </div>
+          <div className="shell">
+            <FlareWord intro rest={1} className="pb-6 pt-8" />
+          </div>
+        </div>
+
+        <div className="hero-burst">
+          <p className="hero-statement display shell py-20 text-[clamp(2rem,5.6vw,5.25rem)] !leading-[1.06]">
+            Your posts, your photos, your website and your ads should look like they came from the same place. Here, they do.
+          </p>
         </div>
       </section>
     </div>
+  );
+};
+
+const ServiceStage = ({ services }) => {
+  const root = useRef(null);
+  const [active, setActive] = useState(0);
+  const current = services[active] || services[0];
+
+  useGSAP(
+    () => {
+      gsap.utils.toArray('.service-step').forEach((step, i) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 55%',
+          end: 'bottom 55%',
+          onToggle: (self) => self.isActive && setActive(i),
+        });
+      });
+    },
+    { scope: root, dependencies: [services], revertOnUpdate: true }
+  );
+
+  return (
+    <section ref={root} className="bg-white">
+      <div className="shell grid gap-x-12 lg:grid-cols-12">
+        <ul className="py-16 lg:col-span-6 lg:py-[18vh]">
+          {services.map((service, i) => (
+            <li
+              key={service.slug}
+              className="service-step flex flex-col justify-center border-t-2 border-black py-10 first:border-t-0 lg:min-h-[64vh] lg:border-t-0"
+            >
+              <div className="mb-6 bg-nova-200 lg:hidden">
+                <BlockScene name={service.slug} className="mx-auto w-full max-w-xs" />
+              </div>
+              <h2
+                className={`display text-[clamp(2.25rem,4.6vw,4.5rem)] transition-colors duration-300 ${
+                  i === active ? '' : 'lg:text-neutral-500'
+                }`}
+              >
+                {service.title}
+              </h2>
+              <p className="mt-5 max-w-[46ch] text-lg text-neutral-800">{service.description}</p>
+              <p className="mt-6">
+                <Link to={`/services/${service.slug}`} className="text-link inline-block py-2">
+                  What’s included in {service.title.toLowerCase()}
+                </Link>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden lg:col-span-6 lg:block">
+          <div className="sticky top-0 flex h-screen items-center py-20">
+            <div className="flex h-full max-h-[720px] w-full items-center justify-center bg-nova-200">
+              <BlockScene name={current.slug} className="h-auto max-h-full w-[82%]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Work = () => {
+  const { items } = usePortfolio();
+  const root = useRef(null);
+
+  useGSAP(
+    () => {
+      if (items.length) ScrollTrigger.refresh();
+    },
+    { dependencies: [items], scope: root }
+  );
+
+  if (!items.length) return null;
+
+  return (
+    <section ref={root} className="bg-black text-white">
+      <div className="shell py-20 lg:py-32">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-20">
+          <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">Recent work</h2>
+          <Link to="/portfolio" className="text-link py-2 text-lg">
+            All projects
+          </Link>
+        </div>
+        <div className="grid gap-x-10 gap-y-14 md:grid-cols-2">
+          {items.slice(0, 4).map((item) => (
+            <WorkTile key={item.id} item={item} dark />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const stages = ['Pending', 'In progress', 'Review', 'Completed'];
+
+const Portal = () => {
+  const root = useRef(null);
+  const [stage, setStage] = useState(stages.length - 1);
+
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => {
+        setStage(0);
+        gsap.fromTo(
+          '.portal-fill',
+          { scaleX: 0.02 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.portal-track',
+              start: 'top 85%',
+              end: 'top 30%',
+              scrub: true,
+              onUpdate: ({ progress }) => setStage(Math.min(3, Math.floor(progress * 3.999))),
+            },
+          }
+        );
+        return () => setStage(stages.length - 1);
+      });
+    },
+    { scope: root }
+  );
+
+  return (
+    <section ref={root} className="bg-white">
+      <div className="shell py-20 lg:py-32">
+        <div className="grid items-end gap-8 lg:grid-cols-12">
+          <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)] lg:col-span-7">Watch your project move.</h2>
+          <div className="lg:col-span-5">
+            <p className="max-w-[46ch] text-lg text-neutral-800">
+              Every client gets an account. Sign in to see the stage and progress of each project, message the team, and
+              request the next one.
+            </p>
+            <Link to="/register" className="text-link mt-4 inline-block py-2 text-lg">
+              Create your account
+            </Link>
+          </div>
+        </div>
+        <div className="portal-track mt-14 lg:mt-20">
+          <div className="h-16 overflow-hidden bg-nova-100 sm:h-24">
+            <div className="portal-fill h-full origin-left bg-nova-400" />
+          </div>
+          <ol className="mt-4 grid grid-cols-2 gap-y-2 sm:grid-cols-4">
+            {stages.map((name, i) => (
+              <li
+                key={name}
+                className={`text-lg transition-colors duration-200 sm:text-xl ${
+                  i <= stage ? 'font-semibold text-black' : 'text-neutral-500'
+                }`}
+              >
+                {name}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Home = () => {
+  const services = useServices();
+  useMeta(
+    'NOVA Agency | Social media, content, web and branding',
+    'NOVA is a digital agency for social media, content, marketing, websites, branding and photography, with a client account to follow every project.'
+  );
+
+  return (
+    <>
+      <Hero />
+      <ServiceStage services={services} />
+      <Work />
+      <Portal />
+    </>
   );
 };
 
