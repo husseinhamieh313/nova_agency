@@ -36,17 +36,27 @@ const HeroObjects = ({ handle }) => {
       } catch (error) {
         return undefined; // no WebGL: the hero stands on its type alone
       }
+      let gone = false;
 
       const animate = motionOk();
       const state = { enter: animate ? 0 : 1, blast: 0, px: 0, py: 0 };
-      const items = Object.keys(wide).map((name, i) => {
-        const pivot = new Group();
-        pivot.add(createModel(name, stage.materials));
-        stage.scene.add(pivot);
-        return { name, pivot, show: animate ? 0 : 1, spin: i % 2 ? 1 : -1, depth: 0.5 + (i % 3) * 0.35 };
-      });
+      const items = [];
+      // One object per frame, so the headline keeps moving while they are built.
+      const build = async () => {
+        for (const [i, name] of Object.keys(wide).entries()) {
+          await new Promise(requestAnimationFrame);
+          if (gone) return false;
+          const pivot = new Group();
+          pivot.add(createModel(name, stage.materials));
+          stage.scene.add(pivot);
+          items.push({ name, pivot, show: animate ? 0 : 1, spin: i % 2 ? 1 : -1, depth: 0.5 + (i % 3) * 0.35 });
+        }
+        place();
+        return stage.start();
+      };
 
       const place = () => {
+        if (state.blast >= 1) return; // the black panel covers everything
         const spots = stage.unitsWide > stage.unitsHigh ? wide : tall;
         items.forEach(({ name, pivot, show, spin, depth }) => {
           const spot = spots[name];
@@ -76,16 +86,19 @@ const HeroObjects = ({ handle }) => {
       });
       resize.observe(canvas.current.parentElement);
 
-      if (animate) {
-        gsap.to(items, { show: 1, duration: 1.1, stagger: 0.09, ease: 'back.out(1.5)', delay: 0.15, onUpdate: place });
-      }
+      const enter = contextSafe(() =>
+        gsap.to(items, { show: 1, duration: 1.1, stagger: 0.09, ease: 'back.out(1.5)', delay: 0.15, onUpdate: place })
+      );
+      build()
+        .then((ready) => ready && !gone && animate && enter())
+        .catch(() => {}); // no reflections: the hero stands on its type alone
       blast.current = (amount) => {
         state.blast = amount;
         place();
       };
 
       const onMove = contextSafe((event) => {
-        if (event.pointerType === 'touch') return;
+        if (event.pointerType === 'touch' || state.blast >= 1) return;
         gsap.to(state, {
           px: (event.clientX / window.innerWidth) * 2 - 1,
           py: (event.clientY / window.innerHeight) * 2 - 1,
@@ -99,6 +112,7 @@ const HeroObjects = ({ handle }) => {
       if (animate) area.addEventListener('pointermove', onMove);
 
       return () => {
+        gone = true;
         blast.current = () => {};
         area.removeEventListener('pointermove', onMove);
         resize.disconnect();

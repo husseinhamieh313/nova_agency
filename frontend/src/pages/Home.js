@@ -30,6 +30,7 @@ const Hero = () => {
         // The black panel opens from inside the O, wherever the O is right now.
         const open = () => {
           objects.current?.(light.r);
+          sticky.toggleAttribute('data-covered', light.r >= 1); // nothing behind the panel needs to move
           const o = track.current.querySelector('[data-letter="O"]').getBoundingClientRect();
           const box = sticky.getBoundingClientRect();
           const x = o.left - box.left + o.width / 2;
@@ -41,7 +42,7 @@ const Hero = () => {
         gsap
           .timeline({
             defaults: { ease: 'none' },
-            scrollTrigger: { trigger: track.current, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+            scrollTrigger: { trigger: track.current, start: 'top top', end: 'bottom bottom', scrub: true },
           })
           .to(light, { r: 1.02, duration: 1, ease: 'power2.in', onUpdate: open })
           .fromTo(split.words, { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.05 }, 0.85)
@@ -50,6 +51,7 @@ const Hero = () => {
         return () => {
           split.revert();
           burst.style.clipPath = '';
+          sticky.removeAttribute('data-covered');
         };
       });
     },

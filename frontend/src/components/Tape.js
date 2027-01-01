@@ -18,7 +18,7 @@ const Tape = ({ first, second }) => {
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
-        const scrollTrigger = { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: 0.5 };
+        const scrollTrigger = { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true };
         gsap.fromTo('.tape-a', { xPercent: -4 }, { xPercent: -32, ease: 'none', scrollTrigger });
         gsap.fromTo('.tape-b', { xPercent: -32 }, { xPercent: -4, ease: 'none', scrollTrigger });
       });

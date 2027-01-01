@@ -24,6 +24,8 @@ const FlareWord = ({ className = '', rest = 1, intro = false }) => {
       const state = { 0: 100, 1: 100, 2: 100, 3: 100 };
       let table = null;
       let base = 1;
+      let left = 0;
+      let width = 1;
 
       // Measure every letter at five widths once, then animate without layout reads.
       const measure = () => {
@@ -36,6 +38,7 @@ const FlareWord = ({ className = '', rest = 1, intro = false }) => {
         );
         base = table.reduce((sum, row) => sum + row[2], 0);
         gsap.set(word.current, { fontSize: (100 * box.current.clientWidth) / base });
+        ({ left, width } = box.current.getBoundingClientRect());
         render();
       };
 
@@ -78,8 +81,8 @@ const FlareWord = ({ className = '', rest = 1, intro = false }) => {
 
       const onMove = (event) => {
         if (event.pointerType === 'touch' || !motionOk()) return;
-        const rect = box.current.getBoundingClientRect();
-        flareTo(spread(((event.clientX - rect.left) / rect.width) * 4 - 0.5));
+        if (!table || area.hasAttribute('data-covered')) return;
+        flareTo(spread(((event.clientX - left) / width) * 4 - 0.5));
       };
       const onLeave = () => motionOk() && flareTo(spread(rest));
 

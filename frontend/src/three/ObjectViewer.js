@@ -65,9 +65,12 @@ const ObjectViewer = ({ name, draggable = false, children }) => {
 
       const resize = new ResizeObserver(([entry]) => {
         stage.resize(entry.contentRect.width, entry.contentRect.height);
-        setReady(true);
       });
       resize.observe(box.current);
+      stage
+        .start()
+        .then((started) => started && setReady(true))
+        .catch(() => {}); // the still image remains
 
       const el = box.current;
       let last = null;

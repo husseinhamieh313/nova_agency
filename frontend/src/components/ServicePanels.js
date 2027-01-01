@@ -74,13 +74,13 @@ const ServicePanels = ({ services }) => {
               onFocus={(event) => reveal(event, i)}
               className={`service-panel relative overflow-clip wide:sticky wide:top-0 wide:h-screen wide:min-h-[620px] ${pictureFor(service.slug).tone}`}
             >
-              <div className="service-inner wide:absolute wide:inset-0">
+              <div className="service-inner wide:will-change-transform wide:absolute wide:inset-0">
                 <div className="picture-fade overflow-clip wide:absolute wide:inset-0">
                   <ServicePicture
                     slug={service.slug}
                     wideWhen="(min-width: 768px)"
                     eager={i === 0}
-                    className="service-picture aspect-square w-full object-cover md:aspect-[16/10] wide:aspect-auto wide:h-full wide:object-right"
+                    className="service-picture will-change-transform aspect-square w-full object-cover md:aspect-[16/10] wide:aspect-auto wide:h-full wide:object-right"
                   />
                 </div>
                 <div className="shell relative flex flex-col justify-center pb-16 pt-8 wide:h-full wide:py-20">
@@ -107,7 +107,7 @@ const ServicePanels = ({ services }) => {
                   </div>
                 </div>
               </div>
-              <div className="service-shade pointer-events-none absolute inset-0 bg-black opacity-0" aria-hidden="true" />
+              <div className="service-shade will-change-[opacity] pointer-events-none absolute inset-0 bg-black opacity-0" aria-hidden="true" />
             </li>
           );
         })}

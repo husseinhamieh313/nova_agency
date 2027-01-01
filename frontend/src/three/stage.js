@@ -1,26 +1,26 @@
 import {
   DirectionalLight, Mesh, NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry,
-  PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer,
+  Scene, ShadowMaterial, WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createMaterials } from './models';
+import { createRoom } from './room';
 
 const FOV = 24;
+// Most pixels one scene may draw, so large high-density screens stay smooth.
+const MAX_PIXELS = 1.5e6;
 
 // Renderer, lights and a shadow-catching wall behind the objects, so they sit
-// on top of whatever colour the page has. Draws only when asked to.
+// on top of whatever colour the page has. Draws only when asked to, and not
+// before `start` has prepared the graphics in the background.
 export function createStage(canvas, { unitsHigh = 3, wall = -0.9, maxRatio = 1.75 } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'; // the check makes the page wait
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.04);
-  scene.environment = environment.texture;
   scene.environmentIntensity = 0.7;
 
   const distance = unitsHigh / 2 / Math.tan((FOV * Math.PI) / 360);
@@ -43,8 +43,11 @@ export function createStage(canvas, { unitsHigh = 3, wall = -0.9, maxRatio = 1.7
 
   const materials = createMaterials();
   let frame = 0;
+  let live = false;
+  let disposed = false;
   const draw = () => {
     frame = 0;
+    if (!live) return;
     renderer.render(scene, camera);
   };
 
@@ -54,13 +57,24 @@ export function createStage(canvas, { unitsHigh = 3, wall = -0.9, maxRatio = 1.7
     materials,
     unitsHigh,
     unitsWide: unitsHigh,
-    draw,
+    // Call once the objects are in the scene. Resolves to false if the stage was
+    // thrown away meanwhile.
+    async start() {
+      const room = await createRoom();
+      if (disposed) return false;
+      scene.environment = room;
+      await renderer.compileAsync(scene, camera);
+      if (disposed) return false;
+      live = true;
+      draw();
+      return true;
+    },
     invalidate() {
-      if (!frame) frame = requestAnimationFrame(draw);
+      if (live && !frame) frame = requestAnimationFrame(draw);
     },
     resize(width, height) {
       if (!width || !height) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxRatio));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxRatio, Math.sqrt(MAX_PIXELS / (width * height))));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -71,13 +85,13 @@ export function createStage(canvas, { unitsHigh = 3, wall = -0.9, maxRatio = 1.7
       draw();
     },
     dispose() {
+      disposed = true;
+      live = false;
       cancelAnimationFrame(frame);
       scene.traverse((object) => object.geometry?.dispose());
       Object.values(materials).forEach((material) => material.dispose());
       back.material.dispose();
-      environment.dispose();
-      room.dispose();
-      pmrem.dispose();
+      scene.environment?.dispose();
       renderer.dispose();
     },
   };
