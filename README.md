@@ -1,9 +1,3 @@
-#admin password = Hussein123
-#team password = team123
-#client password = client123
-
-
-
 # NOVA Agency - Full Stack Digital Agency Platform
 
 A complete, production-ready digital agency website with React frontend, Node.js backend, and MySQL database (XAMPP compatible).
@@ -53,7 +47,7 @@ npm run init-db
 ```bash
 cd backend
 npm install
-# Create .env file (already provided)
+# Copy .env.example to .env and set JWT_SECRET (the file explains how)
 npm start
 # Server runs on http://localhost:5001
 
@@ -67,8 +61,10 @@ npm start
 # App runs on http://localhost:3002
 ```
 
-## Default Login
-- **Admin**: admin@nova.com / Hussein123
+## Admin Login
+- The admin email is `admin@nova.com`. There is no default password: `npm run init-db` prints a new random one.
+- To change it later, run `npm run set-admin-password` in `backend`. To choose the password yourself, set `ADMIN_PASSWORD` in `backend/.env` first.
+- If you import `database/nova_schema.sql` instead of running `init-db`, run `npm run set-admin-password` before the first sign-in.
 
 ## API Endpoints
 
@@ -171,7 +167,7 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=
 DB_NAME=nova_agency
-JWT_SECRET=nova_super_secret_key_2024
+JWT_SECRET=            # make your own, see backend/.env.example
 JWT_EXPIRE=7d
 ```
 

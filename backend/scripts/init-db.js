@@ -1,8 +1,12 @@
 const mysql = require('mysql2/promise');
 require('dotenv').config();
+const { getAdminPassword, printAdminLogin } = require('./admin-password');
 
 async function initDatabase() {
   try {
+    // Checked first, so a rejected password stops before anything is dropped
+    const admin = getAdminPassword();
+
     // First connection without database to create it
     let connection = await mysql.createConnection({
       host: process.env.DB_HOST || 'localhost',
@@ -165,10 +169,10 @@ async function initDatabase() {
       )
     `);
 
-    // Insert default admin (password: Hussein123)
+    // Insert default admin
     const bcrypt = require('bcryptjs');
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('Hussein123', salt);
+    const hashedPassword = await bcrypt.hash(admin.password, salt);
 
     await connection.execute(
       `INSERT INTO users (id, full_name, email, password, role, position, is_active) 
@@ -201,7 +205,7 @@ async function initDatabase() {
     }
 
     console.log('✅ Tables and default data created');
-    console.log('🔑 Default admin: admin@nova.com / Hussein123');
+    printAdminLogin(admin);
     console.log('📊 Database ready!');
 
     await connection.end();
