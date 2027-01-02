@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
-import site from '../data/site';
+import { useSite } from '../data/site';
 import Prop, { Rocket } from '../components/Prop';
 import Field from '../components/Field';
 import RevealHeading from '../components/RevealHeading';
@@ -18,6 +18,7 @@ const Liftoff = () => (
 );
 
 const Contact = () => {
+  const site = useSite();
   const [params] = useSearchParams();
   const [form, setForm] = useState({ ...empty, subject: params.get('service') || '' });
   const [status, setStatus] = useState('idle'); // idle | sending | sent

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import useMeta from '../lib/useMeta';
 import { useServices } from '../data/services';
+import { pictureName } from '../lib/objectName';
 import PageHead from '../components/PageHead';
 import ServicePicture, { pictureFor } from '../components/ServicePicture';
 
@@ -24,11 +25,11 @@ const Services = () => {
           <li key={service.slug} className={i % 4 === 0 || i % 4 === 3 ? 'lg:col-span-7' : 'lg:col-span-5'}>
             <Link
               to={`/services/${service.slug}`}
-              className={`group flex h-full flex-col ${pictureFor(service.slug).tone}`}
+              className={`group flex h-full flex-col ${pictureFor(pictureName(service)).tone}`}
             >
               <div className="picture-fade overflow-clip">
                 <ServicePicture
-                  slug={service.slug}
+                  slug={pictureName(service)}
                   wideWhen={
                     i % 4 === 0 || i % 4 === 3
                       ? '(min-width: 640px)'

@@ -1,6 +1,6 @@
 import React from 'react';
 import useMeta from '../lib/useMeta';
-import site from '../data/site';
+import { useSite } from '../data/site';
 import { aboutPhoto } from '../data/photos';
 import PhotoBand from '../components/PhotoBand';
 import LitText from '../components/LitText';
@@ -18,6 +18,7 @@ const values = [
 const photos = [aboutPhoto];
 
 const About = () => {
+  const site = useSite();
   useMeta(
     'About | NOVA Agency',
     'NOVA is a new digital agency covering social, content, marketing, web, brand and photography.'

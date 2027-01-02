@@ -3,8 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ScrollTrigger } from '../lib/gsap';
-import site from '../data/site';
-import { defaultServices } from '../data/services';
+import { useSite } from '../data/site';
+import { useServices } from '../data/services';
+import { dashboardPath } from '../lib/roles';
 import FlareWord from './FlareWord';
 import Logo from './Logo';
 import Launch from './Launch';
@@ -16,13 +17,20 @@ const navLinks = [
   { path: '/contact', label: 'Contact' },
 ];
 
-const dashboards = {
-  admin: '/admin/dashboard',
-  team_member: '/team/dashboard',
-  client: '/client/dashboard',
+// Where an admin edits what the current page shows.
+const editLink = (pathname) => {
+  if (pathname.startsWith('/services/')) return { to: `/admin/services?edit=${pathname.split('/')[2]}`, label: 'Edit this service' };
+  return {
+    '/services': { to: '/admin/services', label: 'Edit services and prices' },
+    '/portfolio': { to: '/admin/portfolio', label: 'Edit portfolio' },
+    '/about': { to: '/admin/site', label: 'Edit team and figures' },
+    '/contact': { to: '/admin/site', label: 'Edit contact details' },
+  }[pathname];
 };
 
 const Layout = () => {
+  const site = useSite();
+  const services = useServices();
   const { user, isAuthenticated, logout } = useAuth();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,7 +78,8 @@ const Layout = () => {
     };
   }, [menuOpen]);
 
-  const dashboard = dashboards[user?.role] || '/';
+  const dashboard = dashboardPath(user);
+  const edit = editLink(pathname);
   const isAuthPage = pathname === '/login' || pathname === '/register';
   const showCta = !isAuthPage && pathname !== '/contact' && !pathname.startsWith('/services/');
 
@@ -204,7 +213,7 @@ const Layout = () => {
               <div className="lg:col-span-3">
                 <h2 className="mb-2 font-semibold">Services</h2>
                 <ul>
-                  {defaultServices.map((service) => (
+                  {services.map((service) => (
                     <li key={service.slug}>
                       <Link to={`/services/${service.slug}`} className="inline-block py-1.5 text-neutral-300 hover:text-nova-400">
                         {service.title}
@@ -216,7 +225,7 @@ const Layout = () => {
               <div className="lg:col-span-3">
                 <h2 className="mb-2 font-semibold">Nova</h2>
                 <ul>
-                  {[...navLinks, { path: '/login', label: 'Client sign in' }].map((link) => (
+                  {[...navLinks, isAuthenticated ? { path: dashboard, label: 'Your dashboard' } : { path: '/login', label: 'Client sign in' }].map((link) => (
                     <li key={link.path}>
                       <Link to={link.path} className="inline-block py-1.5 text-neutral-300 hover:text-nova-400">
                         {link.label}
@@ -232,6 +241,20 @@ const Layout = () => {
             <FlareWord rest={2} className="mt-10 pb-6 text-nova-400" />
           </div>
         </footer>
+      )}
+
+      {/* The header hides while scrolling, so admins keep their way back in reach. */}
+      {user?.role === 'admin' && (edit || hidden) && (
+        <div className="fixed bottom-4 left-4 z-40 flex overflow-clip rounded bg-black font-semibold text-white ring-2 ring-nova-400">
+          <Link to={dashboard} className="flex min-h-[44px] items-center px-4 hover:bg-nova-400 hover:text-black">
+            Dashboard
+          </Link>
+          {edit && (
+            <Link to={edit.to} className="flex min-h-[44px] items-center border-l border-neutral-600 px-4 text-nova-400 hover:bg-nova-400 hover:text-black">
+              {edit.label}
+            </Link>
+          )}
+        </div>
       )}
     </div>
   );

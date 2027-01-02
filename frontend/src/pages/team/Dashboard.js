@@ -1,21 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { useAuth } from '../../context/AuthContext';
-import {
-  LayoutDashboard, Briefcase, MessageSquare, User, LogOut, Menu, X,
-  TrendingUp, CheckCircle, Clock, AlertCircle, ArrowRight, Bell
-} from 'lucide-react';
+import { Loading, PageTitle, StatusTag } from '../../components/dash/ui';
+import { Briefcase, User, ArrowRight } from 'lucide-react';
 
 const TeamDashboard = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
   const [data, setData] = useState({ projects: [], clients: [], stats: {} });
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -32,176 +24,96 @@ const TeamDashboard = () => {
     }
   };
 
-  const sidebarLinks = [
-    { path: '/team/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/team/projects', label: 'My Projects', icon: Briefcase },
-    { path: '/team/messages', label: 'Messages', icon: MessageSquare },
-  ];
-
   const { projects, clients, stats } = data;
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="w-12 h-12 border-4 border-nova-200 border-t-nova-600 rounded-full animate-spin" />
-      </div>
-    );
-  }
+  if (loading) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-black text-white transition-all duration-300 ${
-        sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full invisible lg:visible lg:w-64 lg:translate-x-0'
-      }`}>
-        <div className="h-full flex flex-col">
-          <div className="p-6 flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-nova-400 rounded-xl flex items-center justify-center">
-                <span className="font-display font-black text-black">N</span>
-              </div>
-              <span className="text-xl font-bold">NOVA</span>
-            </Link>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden"><X className="w-6 h-6" /></button>
+    <>
+      <PageTitle title="Overview" />
+      {/* Stats */}
+      <div className="mb-8 grid grid-cols-2 bg-black text-white sm:grid-cols-4">
+        {[
+          { label: 'Total Projects', value: stats.totalProjects || 0 },
+          { label: 'Active', value: stats.activeProjects || 0 },
+          { label: 'Completed', value: stats.completedProjects || 0 },
+          { label: 'My Clients', value: stats.totalClients || 0 },
+        ].map((stat) => (
+          <div key={stat.label} className="p-4 sm:p-5">
+            <p className="display text-4xl text-nova-400">{stat.value}</p>
+            <p className="mt-1 font-medium">{stat.label}</p>
           </div>
-          <nav className="flex-1 px-4 space-y-2">
-            {sidebarLinks.map((link) => (
-              <Link key={link.path} to={link.path}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  location.pathname === link.path ? 'bg-nova-400 text-black' : 'text-gray-400 hover:bg-neutral-800 hover:text-white'
-                }`}>
-                <link.icon className="w-5 h-5" /><span>{link.label}</span>
-              </Link>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Assigned Projects */}
+        <div className="border border-black bg-white overflow-hidden">
+          <div className="p-6 border-b border-neutral-300 flex items-center justify-between">
+            <h2 className="text-lg font-bold">My Assigned Projects</h2>
+            <Link to="/team/projects" className="text-nova-600 text-sm font-medium hover:underline">
+              View All
+            </Link>
+          </div>
+          <div className="divide-y divide-neutral-300">
+            {projects.slice(0, 5).map((project) => (
+              <div key={project.id} className="p-4 hover:bg-neutral-100 transition-colors">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-semibold text-black">{project.title}</h3>
+                  <StatusTag status={project.status} />
+                </div>
+                <p className="text-sm text-neutral-700 mb-2">Client: {project.client_name}</p>
+                <div className="w-full bg-neutral-200 h-2 mb-2">
+                  <div className="bg-nova-500 h-2" style={{ width: `${project.progress || 0}%` }} />
+                </div>
+                <div className="flex justify-between text-xs text-neutral-700">
+                  <span>Progress: {project.progress || 0}%</span>
+                  <span>{project.priority} priority</span>
+                </div>
+              </div>
             ))}
-          </nav>
-          <div className="p-4 border-t border-slate-800">
-            <button onClick={logout} className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-400 transition-colors w-full">
-              <LogOut className="w-5 h-5" /><span>Logout</span>
-            </button>
+            {projects.length === 0 && (
+              <div className="p-8 text-center text-neutral-700">
+                <Briefcase className="w-12 h-12 mx-auto mb-3 text-neutral-400" />
+                <p>No projects assigned yet</p>
+              </div>
+            )}
           </div>
         </div>
-      </aside>
 
-      {sidebarOpen && <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-
-      <div className="flex-1 min-w-0">
-        <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 hover:bg-gray-100 rounded-lg">
-              <Menu className="w-6 h-6" />
-            </button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Team Dashboard</h1>
-              <p className="text-sm text-gray-500">Welcome back, {user?.full_name}</p>
-            </div>
+        {/* My Clients */}
+        <div className="border border-black bg-white overflow-hidden">
+          <div className="p-6 border-b border-neutral-300">
+            <h2 className="text-lg font-bold">My Clients</h2>
           </div>
-          <div className="flex items-center gap-4">
-            <button aria-label="Notifications" className="p-2 hover:bg-gray-100 rounded-lg relative">
-              <Bell className="w-5 h-5 text-gray-600" />
-              {stats.unreadMessages > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
-              )}
-            </button>
-            <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
-              {user?.full_name?.charAt(0) || 'T'}
-            </div>
-          </div>
-        </header>
-
-        <div className="p-6 lg:p-8">
-          {/* Stats */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {[
-              { label: 'Total Projects', value: stats.totalProjects || 0, icon: Briefcase, color: 'bg-black' },
-              { label: 'Active', value: stats.activeProjects || 0, icon: TrendingUp, color: 'bg-black' },
-              { label: 'Completed', value: stats.completedProjects || 0, icon: CheckCircle, color: 'bg-black' },
-              { label: 'My Clients', value: stats.totalClients || 0, icon: User, color: 'bg-black' },
-            ].map((stat, index) => (
-              <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>
-                  <stat.icon className="w-6 h-6 text-nova-400" />
+          <div className="divide-y divide-neutral-300">
+            {clients.map((client) => (
+              <div key={client.id} className="p-4 hover:bg-neutral-100 transition-colors">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
+                    {client.full_name.charAt(0)}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-black">{client.full_name}</h3>
+                    <p className="text-sm text-neutral-700">{client.email}</p>
+                    {client.phone && <p className="text-sm text-neutral-700">{client.phone}</p>}
+                  </div>
+                  <Link to={`/team/projects`} className="text-nova-600 hover:text-nova-700">
+                    <ArrowRight className="w-5 h-5" />
+                  </Link>
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</h3>
-                <p className="text-gray-500 text-sm">{stat.label}</p>
-              </motion.div>
+              </div>
             ))}
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* Assigned Projects */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-              className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <h2 className="text-lg font-bold text-gray-900">My Assigned Projects</h2>
-                <Link to="/team/projects" className="text-nova-600 text-sm font-medium hover:underline">View All</Link>
+            {clients.length === 0 && (
+              <div className="p-8 text-center text-neutral-700">
+                <User className="w-12 h-12 mx-auto mb-3 text-neutral-400" />
+                <p>No clients assigned yet</p>
               </div>
-              <div className="divide-y divide-gray-100">
-                {projects.slice(0, 5).map((project) => (
-                  <div key={project.id} className="p-4 hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-semibold text-gray-900">{project.title}</h3>
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        project.status === 'completed' ? 'bg-green-100 text-green-700' :
-                        project.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
-                        'bg-yellow-100 text-yellow-700'
-                      }`}>{project.status?.replace('_', ' ')}</span>
-                    </div>
-                    <p className="text-sm text-gray-500 mb-2">Client: {project.client_name}</p>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
-                      <div className="bg-nova-500 h-2 rounded-full" style={{ width: `${project.progress || 0}%` }} />
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Progress: {project.progress || 0}%</span>
-                      <span>{project.priority} priority</span>
-                    </div>
-                  </div>
-                ))}
-                {projects.length === 0 && (
-                  <div className="p-8 text-center text-gray-500">
-                    <Briefcase className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                    <p>No projects assigned yet</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* My Clients */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}
-              className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="p-6 border-b border-gray-100">
-                <h2 className="text-lg font-bold text-gray-900">My Clients</h2>
-              </div>
-              <div className="divide-y divide-gray-100">
-                {clients.map((client) => (
-                  <div key={client.id} className="p-4 hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
-                        {client.full_name.charAt(0)}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900">{client.full_name}</h3>
-                        <p className="text-sm text-gray-500">{client.email}</p>
-                        {client.phone && <p className="text-sm text-gray-400">{client.phone}</p>}
-                      </div>
-                      <Link to={`/team/projects`} className="text-nova-600 hover:text-nova-700">
-                        <ArrowRight className="w-5 h-5" />
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-                {clients.length === 0 && (
-                  <div className="p-8 text-center text-gray-500">
-                    <User className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                    <p>No clients assigned yet</p>
-                  </div>
-                )}
-              </div>
-            </motion.div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

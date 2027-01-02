@@ -154,7 +154,7 @@ router.post('/service-requests', auth, authorize('client'), async (req, res) => 
 
     const [result] = await pool.execute(
       'INSERT INTO service_requests (client_id, service_id, requirements, budget, timeline) VALUES (?, ?, ?, ?, ?)',
-      [clientId, service_id, requirements, budget, timeline]
+      [clientId, service_id, requirements || null, budget || null, timeline || null]
     );
 
     res.status(201).json({ message: 'Service request submitted', id: result.insertId });

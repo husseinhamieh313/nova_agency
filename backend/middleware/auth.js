@@ -2,15 +2,20 @@ const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
 const auth = async (req, res, next) => {
+  const token = req.header('Authorization')?.replace('Bearer ', '');
+
+  if (!token) {
+    return res.status(401).json({ message: 'No token, authorization denied' });
+  }
+
+  let decoded;
   try {
-    const token = req.header('Authorization')?.replace('Bearer ', '');
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    return res.status(401).json({ message: 'Token is not valid' });
+  }
 
-    if (!token) {
-      return res.status(401).json({ message: 'No token, authorization denied' });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
+  try {
     const [users] = await pool.execute(
       'SELECT id, full_name, email, role, avatar, position, is_active FROM users WHERE id = ?',
       [decoded.id]
@@ -27,7 +32,10 @@ const auth = async (req, res, next) => {
     req.user = users[0];
     next();
   } catch (error) {
-    res.status(401).json({ message: 'Token is not valid' });
+    // The database is unreachable. That says nothing about the token, so don't
+    // answer 401, which signs people out.
+    console.error('Auth error:', error.message);
+    res.status(503).json({ message: 'The server is busy. Try again in a moment.' });
   }
 };
 
