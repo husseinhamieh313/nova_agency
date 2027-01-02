@@ -1,104 +1,90 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Target, Users, Award, Zap, Globe, Heart } from 'lucide-react';
+import useMeta from '../lib/useMeta';
+import site from '../data/site';
+import { aboutPhoto } from '../data/photos';
+import PhotoBand from '../components/PhotoBand';
+import LitText from '../components/LitText';
+import SceneHead from '../components/SceneHead';
+import cupsWide from '../assets/scenes/cups.webp';
+import cupsSquare from '../assets/scenes/cups-square.webp';
+
+const values = [
+  { title: 'Results first', text: 'We agree on what the work has to achieve before we start, and we measure it after.' },
+  { title: 'Part of your team', text: 'You talk to the people doing the work, in one thread, from brief to launch.' },
+  { title: 'Finished properly', text: 'The small things get the same care as the big ones. Nothing ships half done.' },
+  { title: 'Curious by habit', text: 'We try new formats and tools early, and keep the ones that help you.' },
+];
+
+const photos = [aboutPhoto];
 
 const About = () => {
-  const values = [
-    { icon: Target, title: 'Results-Driven', desc: 'We focus on measurable outcomes that grow your business.' },
-    { icon: Users, title: 'Client-Centric', desc: 'Your success is our priority. We work as an extension of your team.' },
-    { icon: Award, title: 'Excellence', desc: 'We deliver top-tier quality in every project we undertake.' },
-    { icon: Zap, title: 'Innovation', desc: 'Staying ahead of trends to give you a competitive edge.' },
-  ];
-
-  const team = [
-    { name: 'hussein hamieh', role: 'CEO & Founder', color: 'from-nova-500 to-cyan-500' },
-    { name: 'Sarah Chen', role: 'Creative Director', color: 'from-purple-500 to-pink-500' },
-    { name: 'James Wilson', role: 'Lead Developer', color: 'from-orange-500 to-red-500' },
-    { name: 'Emma Davis', role: 'Marketing Head', color: 'from-green-500 to-teal-500' },
-  ];
+  useMeta(
+    'About | NOVA Agency',
+    'NOVA is a new digital agency covering social, content, marketing, web, brand and photography.'
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-slate-900 py-20 lg:py-32">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl lg:text-6xl font-bold text-white mb-6">
-            About <span className="bg-gradient-to-r from-nova-400 to-accent-purple bg-clip-text text-transparent">NOVA</span>
-          </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="text-gray-400 max-w-2xl mx-auto text-lg">
-            We're a team of passionate digital experts dedicated to transforming brands and driving growth.
-          </motion.p>
-        </div>
-      </div>
+    <>
+      <SceneHead picture={{ wide: cupsWide, square: cupsSquare }} tone="bg-[#eef0ee] text-black" size="text-[clamp(2.75rem,5.2vw,4.5rem)]" title="Coffee first. Then your launch.">
+        Nova is a new agency for brands that want to be noticed.
+      </SceneHead>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-        <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
-          <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">Our Story</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">
-              Founded in 2020, NOVA Agency started with a simple mission: help businesses thrive in the digital landscape. 
-              What began as a small team of three has grown into a full-service digital agency serving clients worldwide.
-            </p>
-            <p className="text-gray-600 leading-relaxed">
-              We combine creativity with data-driven strategies to deliver results that matter. Our approach is collaborative, 
-              transparent, and always focused on your business goals.
-            </p>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="grid grid-cols-2 gap-4">
-            <div className="bg-nova-50 rounded-2xl p-6 text-center">
-              <div className="text-3xl font-bold text-nova-600 mb-1">150+</div>
-              <div className="text-gray-600">Clients</div>
-            </div>
-            <div className="bg-purple-50 rounded-2xl p-6 text-center">
-              <div className="text-3xl font-bold text-purple-600 mb-1">320+</div>
-              <div className="text-gray-600">Projects</div>
-            </div>
-            <div className="bg-green-50 rounded-2xl p-6 text-center">
-              <div className="text-3xl font-bold text-green-600 mb-1">98%</div>
-              <div className="text-gray-600">Satisfaction</div>
-            </div>
-            <div className="bg-orange-50 rounded-2xl p-6 text-center">
-              <div className="text-3xl font-bold text-orange-600 mb-1">25+</div>
-              <div className="text-gray-600">Countries</div>
-            </div>
-          </motion.div>
+      <section className="bg-nova-400">
+        <div className="shell grid gap-10 py-20 lg:grid-cols-12 lg:py-32">
+        <LitText className="text-[clamp(2rem,4.4vw,4.25rem)] !leading-[1.06] lg:col-span-7">
+          The idea was simple: help businesses do well online, and make it look good.
+        </LitText>
+        <div className="space-y-5 text-lg lg:col-span-4 lg:col-start-9">
+          <p>Social, content, marketing, web, brand and photography sit in one place, so nothing gets lost between five suppliers.</p>
+          <p>We pair creative work with the numbers behind it. You see what we’re doing, why we’re doing it, and how it performs.</p>
         </div>
+        </div>
+      </section>
 
-        {/* Values */}
-        <div className="mb-20">
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Our Values</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((value, index) => (
-              <motion.div key={value.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center">
-                <div className="w-14 h-14 bg-gradient-to-br from-nova-500 to-accent-purple rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <value.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="font-bold text-gray-900 mb-2">{value.title}</h3>
-                <p className="text-gray-600 text-sm">{value.desc}</p>
-              </motion.div>
+      {site.stats.length > 0 && (
+        <section className="shell pb-16 lg:pb-28">
+          <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+            {site.stats.map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse">
+                <dt className="text-lg">{stat.label}</dt>
+                <dd className="display text-6xl">{stat.value}</dd>
+              </div>
             ))}
-          </div>
-        </div>
+          </dl>
+        </section>
+      )}
 
-        {/* Team */}
-        <div>
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">Meet Our Team</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {team.map((member, index) => (
-              <motion.div key={member.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
-                <div className={`w-20 h-20 bg-gradient-to-br ${member.color} rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold`}>
-                  {member.name.charAt(0)}
-                </div>
-                <h3 className="font-bold text-gray-900">{member.name}</h3>
-                <p className="text-gray-500 text-sm">{member.role}</p>
-              </motion.div>
+      <section className="bg-black text-white">
+        <div className="shell py-20 lg:py-28">
+          <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">How we work</h2>
+          <dl className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-16">
+            {values.map((value) => (
+              <div key={value.title}>
+                <dt className="display text-2xl text-nova-400 sm:text-3xl">{value.title}</dt>
+                <dd className="mt-3 max-w-[46ch] text-lg text-neutral-200">{value.text}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <PhotoBand photos={photos} />
+
+      <section className="shell py-20 lg:py-28">
+        <h2 className="display text-[clamp(2.5rem,6vw,5.5rem)]">{site.team.length > 1 ? 'The team' : 'Who you’ll talk to'}</h2>
+        <ul className="mt-10 lg:mt-14">
+          {site.team.map((member) => (
+            <li
+              key={member.name}
+              className="name-row flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-t-2 border-black py-6"
+            >
+              <h3 className="display text-[clamp(1.9rem,4.6vw,4.25rem)]">{member.name}</h3>
+              <p className="text-lg text-neutral-800">{member.role}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 };
 

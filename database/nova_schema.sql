@@ -148,9 +148,9 @@ INSERT INTO services (title, slug, description, long_description, icon, features
 ('Brand Strategy', 'brand-strategy', 'Build a memorable brand identity that stands out in the market.', 'We help you define your brand voice, visual identity, and market positioning. From logo design to brand guidelines, we create cohesive brand experiences.', 'target', '["Brand Identity", "Logo Design", "Brand Guidelines", "Market Research", "Competitor Analysis", "Brand Voice"]', '$1,500 - $5,000/project'),
 ('Photography', 'photography', 'Professional photography services for products, events, and portraits.', 'Our photographers capture stunning visuals that elevate your brand. We specialize in product photography, corporate events, headshots, and lifestyle shoots.', 'aperture', '["Product Photography", "Event Coverage", "Corporate Headshots", "Lifestyle Shoots", "Photo Editing", "Drone Photography"]', '$400 - $2,000/session');
 
--- Insert Sample Portfolio
+-- Insert sample portfolio (made-up clients; the site labels them as concepts)
 INSERT INTO portfolio (title, description, category, client_name, is_featured) VALUES
-('Luxury Brand Launch', 'Complete digital transformation for a luxury fashion brand', 'branding', 'Luxe Fashion', TRUE),
-('Tech Startup Growth', 'Social media strategy that grew followers by 300%', 'social-media', 'TechFlow', TRUE),
-('E-commerce Platform', 'Custom Shopify development with advanced features', 'web-dev', 'ShopMax', TRUE),
-('Restaurant Campaign', 'Viral marketing campaign for restaurant chain', 'marketing', 'Gourmet Bites', FALSE);
+('Luxury Brand Launch', 'A name, a bag and a look for a fashion house that wants to be recognised from across the street.', 'branding', 'Luxe Fashion', TRUE),
+('Tech Startup Growth', 'One bold post format a small team could repeat every day without it getting old.', 'social-media', 'TechFlow', TRUE),
+('E-commerce Platform', 'A shop built around a single question per page, so the next step is always obvious.', 'web-dev', 'ShopMax', TRUE),
+('Restaurant Campaign', 'A dark street, one lit sign and nothing else to read.', 'marketing', 'Gourmet Bites', FALSE);

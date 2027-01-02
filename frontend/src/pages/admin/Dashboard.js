@@ -21,7 +21,7 @@ const AdminDashboard = () => {
   const [recentProjects, setRecentProjects] = useState([]);
   const [recentMessages, setRecentMessages] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
 
   useEffect(() => {
     fetchDashboardData();
@@ -52,10 +52,10 @@ const AdminDashboard = () => {
   ];
 
   const statCards = [
-    { label: 'Total Users', value: stats.users, icon: Users, color: 'bg-blue-500', trend: '+12%' },
-    { label: 'Projects', value: stats.projects, icon: Briefcase, color: 'bg-purple-500', trend: '+8%' },
-    { label: 'New Messages', value: stats.newMessages, icon: MessageSquare, color: 'bg-orange-500', trend: '+24%' },
-    { label: 'Revenue', value: `$${(stats.revenue || 0).toLocaleString()}`, icon: DollarSign, color: 'bg-green-500', trend: '+15%' },
+    { label: 'Total Users', value: stats.users, icon: Users, color: 'bg-black' },
+    { label: 'Projects', value: stats.projects, icon: Briefcase, color: 'bg-black' },
+    { label: 'New Messages', value: stats.newMessages, icon: MessageSquare, color: 'bg-black' },
+    { label: 'Revenue', value: `$${(stats.revenue || 0).toLocaleString()}`, icon: DollarSign, color: 'bg-black' },
   ];
 
   if (loading) {
@@ -69,14 +69,14 @@ const AdminDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-slate-900 text-white transition-all duration-300 ${
-        sidebarOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:w-20 lg:translate-x-0'
+      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-black text-white transition-all duration-300 ${
+        sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full invisible lg:visible lg:w-20 lg:translate-x-0'
       }`}>
         <div className="h-full flex flex-col">
           <div className="p-6 flex items-center justify-between">
             <Link to="/" className={`flex items-center gap-2 ${!sidebarOpen && 'lg:hidden'}`}>
-              <div className="w-10 h-10 bg-gradient-to-br from-nova-500 to-accent-purple rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold">N</span>
+              <div className="w-10 h-10 bg-nova-400 rounded-xl flex items-center justify-center">
+                <span className="font-display font-black text-black">N</span>
               </div>
               <span className="text-xl font-bold">NOVA</span>
             </Link>
@@ -92,8 +92,8 @@ const AdminDashboard = () => {
                 to={link.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                   location.pathname === link.path
-                    ? 'bg-nova-600 text-white'
-                    : 'text-gray-400 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-nova-400 text-black'
+                    : 'text-gray-400 hover:bg-neutral-800 hover:text-white'
                 }`}
               >
                 <link.icon className="w-5 h-5 flex-shrink-0" />
@@ -130,14 +130,14 @@ const AdminDashboard = () => {
             <h1 className="text-xl font-bold text-gray-900">Admin Dashboard</h1>
           </div>
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-gray-100 rounded-lg relative">
+            <button aria-label="Notifications" className="p-2 hover:bg-gray-100 rounded-lg relative">
               <Bell className="w-5 h-5 text-gray-600" />
               {stats.newMessages > 0 && (
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
               )}
             </button>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-nova-500 to-accent-purple rounded-full flex items-center justify-center text-white font-bold">
+              <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
                 {user?.full_name?.charAt(0) || 'A'}
               </div>
               <div className="hidden sm:block">
@@ -162,12 +162,8 @@ const AdminDashboard = () => {
               >
                 <div className="flex items-center justify-between mb-4">
                   <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center`}>
-                    <stat.icon className="w-6 h-6 text-white" />
+                    <stat.icon className="w-6 h-6 text-nova-400" />
                   </div>
-                  <span className="flex items-center text-green-500 text-sm font-medium">
-                    <ArrowUpRight className="w-4 h-4" />
-                    {stat.trend}
-                  </span>
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</h3>
                 <p className="text-gray-500 text-sm">{stat.label}</p>

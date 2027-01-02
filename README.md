@@ -33,9 +33,21 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Proper logout redirect to homepage
 
 ## Tech Stack
-- **Frontend**: React 18, Tailwind CSS, Framer Motion, Lucide Icons
+- **Frontend**: React 18, Tailwind CSS, GSAP, Framer Motion (dashboards), Lucide Icons
 - **Backend**: Node.js, Express, MySQL2
 - **Database**: MySQL (XAMPP compatible)
+
+## Design
+
+- Brand green `#3cf24a` is a surface for black type, like the logo. The scale lives in `frontend/tailwind.config.js`.
+- Headlines use Anybody (its width axis drives the NOVA lettering), body text uses Instrument Sans. Both are self-hosted.
+- Public pages animate with GSAP (`frontend/src/lib/gsap.js`). Every effect switches off for visitors who prefer reduced motion.
+- Contact details, team and stats: `frontend/src/data/site.js`. Logo: `frontend/src/components/Logo.js`.
+- Stock photos: `frontend/src/data/photos.js`, files and sources in `frontend/src/assets/photos`. Replace a file there to swap a photo.
+- Objects in the hero, sign-in and closing sections: `frontend/src/assets/props`, used through `components/Prop.js`. They are rendered pictures, so nothing 3D runs in the browser.
+- Sample projects are labelled as concepts through the `concepts` list in `site.js`. A project without its own image gets a cover from `frontend/src/assets/covers` with the client's name on it.
+- Service pictures: `frontend/src/assets/services`, a wide and a square crop for each service, used through `components/ServicePicture.js`. Replace a file there to swap a picture. Services added in the admin reuse the closest picture.
+- Portfolio covers are generated until a project has an `image` in the database.
 
 ## Setup Instructions
 

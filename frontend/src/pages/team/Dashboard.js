@@ -51,14 +51,14 @@ const TeamDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-slate-900 text-white transition-all duration-300 ${
-        sidebarOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:w-64 lg:translate-x-0'
+      <aside className={`fixed lg:static inset-y-0 left-0 z-50 bg-black text-white transition-all duration-300 ${
+        sidebarOpen ? 'w-64 translate-x-0' : 'w-64 -translate-x-full invisible lg:visible lg:w-64 lg:translate-x-0'
       }`}>
         <div className="h-full flex flex-col">
           <div className="p-6 flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-gradient-to-br from-nova-500 to-accent-purple rounded-xl flex items-center justify-center">
-                <span className="text-white font-bold">N</span>
+              <div className="w-10 h-10 bg-nova-400 rounded-xl flex items-center justify-center">
+                <span className="font-display font-black text-black">N</span>
               </div>
               <span className="text-xl font-bold">NOVA</span>
             </Link>
@@ -68,7 +68,7 @@ const TeamDashboard = () => {
             {sidebarLinks.map((link) => (
               <Link key={link.path} to={link.path}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  location.pathname === link.path ? 'bg-nova-600 text-white' : 'text-gray-400 hover:bg-slate-800 hover:text-white'
+                  location.pathname === link.path ? 'bg-nova-400 text-black' : 'text-gray-400 hover:bg-neutral-800 hover:text-white'
                 }`}>
                 <link.icon className="w-5 h-5" /><span>{link.label}</span>
               </Link>
@@ -96,13 +96,13 @@ const TeamDashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-4">
-            <button className="p-2 hover:bg-gray-100 rounded-lg relative">
+            <button aria-label="Notifications" className="p-2 hover:bg-gray-100 rounded-lg relative">
               <Bell className="w-5 h-5 text-gray-600" />
               {stats.unreadMessages > 0 && (
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
               )}
             </button>
-            <div className="w-10 h-10 bg-gradient-to-br from-nova-500 to-accent-purple rounded-full flex items-center justify-center text-white font-bold">
+            <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
               {user?.full_name?.charAt(0) || 'T'}
             </div>
           </div>
@@ -112,15 +112,15 @@ const TeamDashboard = () => {
           {/* Stats */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {[
-              { label: 'Total Projects', value: stats.totalProjects || 0, icon: Briefcase, color: 'bg-blue-500' },
-              { label: 'Active', value: stats.activeProjects || 0, icon: TrendingUp, color: 'bg-green-500' },
-              { label: 'Completed', value: stats.completedProjects || 0, icon: CheckCircle, color: 'bg-purple-500' },
-              { label: 'My Clients', value: stats.totalClients || 0, icon: User, color: 'bg-orange-500' },
+              { label: 'Total Projects', value: stats.totalProjects || 0, icon: Briefcase, color: 'bg-black' },
+              { label: 'Active', value: stats.activeProjects || 0, icon: TrendingUp, color: 'bg-black' },
+              { label: 'Completed', value: stats.completedProjects || 0, icon: CheckCircle, color: 'bg-black' },
+              { label: 'My Clients', value: stats.totalClients || 0, icon: User, color: 'bg-black' },
             ].map((stat, index) => (
               <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }}
                 className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                 <div className={`w-12 h-12 ${stat.color} rounded-xl flex items-center justify-center mb-4`}>
-                  <stat.icon className="w-6 h-6 text-white" />
+                  <stat.icon className="w-6 h-6 text-nova-400" />
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 mb-1">{stat.value}</h3>
                 <p className="text-gray-500 text-sm">{stat.label}</p>
@@ -176,7 +176,7 @@ const TeamDashboard = () => {
                 {clients.map((client) => (
                   <div key={client.id} className="p-4 hover:bg-gray-50 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-teal-500 rounded-full flex items-center justify-center text-white font-bold">
+                      <div className="w-10 h-10 bg-nova-400 rounded-full flex items-center justify-center text-black font-bold">
                         {client.full_name.charAt(0)}
                       </div>
                       <div className="flex-1">

@@ -8,7 +8,6 @@ const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
-console.log('[AuthContext] API_URL =', API_URL);
 
 axios.defaults.baseURL = API_URL;
 
@@ -43,7 +42,6 @@ export const AuthProvider = ({ children }) => {
     const trimmedEmail = email?.trim();
     const trimmedPassword = password?.trim();
 
-    console.log('[AuthContext] login called', { email: trimmedEmail, passwordProvided: !!trimmedPassword });
 
     if (!trimmedEmail || !trimmedPassword) {
       return { success: false, error: 'Email and password are required' };
