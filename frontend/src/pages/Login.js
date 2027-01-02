@@ -113,14 +113,6 @@ const Login = () => {
                 </Link>
               </p>
             </div>
-
-            {/* Demo Credentials */}
-            <div className="mt-6 p-4 bg-white/5 rounded-xl border border-white/10">
-              <p className="text-xs text-gray-400 font-medium mb-2">Demo Credentials:</p>
-              <div className="space-y-1 text-xs text-gray-500">
-                <p>Admin: admin@nova.com / Hussein123</p>
-              </div>
-            </div>
           </div>
         </motion.div>
       </div>

@@ -44,7 +44,6 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    console.log('[AUTH LOGIN] body=', req.body, 'email=', email, 'passwordProvided=', !!password);
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
@@ -54,7 +53,6 @@ router.post('/login', async (req, res) => {
       'SELECT id, full_name, email, password, role, avatar, position, is_active FROM users WHERE email = ?',
       [email]
     );
-    console.log('[AUTH LOGIN] users.length=', users.length);
 
     if (users.length === 0) {
       return res.status(400).json({ message: 'Invalid credentialssss' });
