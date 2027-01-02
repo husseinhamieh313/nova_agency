@@ -1,6 +1,6 @@
 import React from 'react';
 import objectName from '../lib/objectName';
-import { concepts } from '../data/site';
+import { mediaUrl } from '../lib/api';
 import post from '../assets/covers/post.webp';
 import clapper from '../assets/covers/clapper.webp';
 import billboard from '../assets/covers/billboard.webp';
@@ -13,7 +13,7 @@ export const categoryLabel = (category) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
-export const isConcept = (item) => item.title in concepts;
+export const isConcept = (item) => Boolean(item.is_concept);
 
 // Cover used until a project has its own image: a blank object for that kind of
 // work, with the client's name set on it. `area` is the blank part of the
@@ -54,6 +54,13 @@ const Cover = ({ name, category }) => {
   );
 };
 
+export const WorkPicture = ({ item }) =>
+  item.image ? (
+    <img src={mediaUrl(item.image)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+  ) : (
+    <Cover name={item.client_name || item.title} category={item.category} />
+  );
+
 const WorkTile = ({ item, dark = false, heading: Heading = 'h3' }) => {
   const quiet = dark ? 'text-neutral-300' : 'text-neutral-700';
   const concept = isConcept(item);
@@ -61,11 +68,7 @@ const WorkTile = ({ item, dark = false, heading: Heading = 'h3' }) => {
     <>
       <div className="relative aspect-[4/3] overflow-clip bg-neutral-200">
         <div className="h-full w-full transition-transform duration-700 ease-nova group-hover:scale-[1.04]">
-          {item.image ? (
-            <img src={item.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-          ) : (
-            <Cover name={item.client_name || item.title} category={item.category} />
-          )}
+          <WorkPicture item={item} />
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -76,7 +79,7 @@ const WorkTile = ({ item, dark = false, heading: Heading = 'h3' }) => {
           {item.client_name && !concept && ` for ${item.client_name}`}
         </p>
       </div>
-      <p className={`mt-2 max-w-[52ch] ${quiet}`}>{concepts[item.title] || item.description}</p>
+      <p className={`mt-2 max-w-[52ch] ${quiet}`}>{item.description}</p>
     </>
   );
 

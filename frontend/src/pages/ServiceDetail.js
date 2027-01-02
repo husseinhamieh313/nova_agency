@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
 import useMeta from '../lib/useMeta';
-import { defaultServices } from '../data/services';
+import { useServices } from '../data/services';
 import PhotoBand from '../components/PhotoBand';
-import objectName from '../lib/objectName';
+import { pictureName } from '../lib/objectName';
 import { servicePhotos } from '../data/photos';
 import SceneHead from '../components/SceneHead';
 import ServicePicture, { pictureFor } from '../components/ServicePicture';
@@ -12,7 +12,8 @@ import PageHead from '../components/PageHead';
 
 const ServiceDetail = () => {
   const { slug } = useParams();
-  const fallback = defaultServices.find((s) => s.slug === slug);
+  const services = useServices();
+  const fallback = services.find((s) => s.slug === slug);
   const [result, setResult] = useState({ slug: null, service: null, missing: false });
 
   useEffect(() => {
@@ -22,11 +23,12 @@ const ServiceDetail = () => {
       .then(({ data }) => setResult({ slug, service: data, missing: false }))
       .catch((error) => {
         if (axios.isCancel(error)) return;
-        // Only a real 404 means the service is gone; otherwise keep the default copy.
+        // Only a real 404 means the service is gone; otherwise keep the last known copy.
         setResult({ slug, service: null, missing: error.response?.status === 404 || !fallback });
       });
     return () => controller.abort();
-  }, [slug, fallback]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a refreshed list is no reason to ask again
+  }, [slug]);
 
   const fresh = result.slug === slug;
   const missing = fresh && result.missing;
@@ -51,11 +53,12 @@ const ServiceDetail = () => {
   if (!service) return <div className="min-h-screen bg-nova-400" role="status" aria-label="Loading service" />;
 
   const features = Array.isArray(service.features) ? service.features : [];
-  const others = defaultServices.filter((s) => s.slug !== slug).slice(0, 3);
+  const picture = pictureFor(pictureName(service));
+  const others = services.filter((s) => s.slug !== slug).slice(0, 3);
 
   return (
     <React.Fragment key={slug}>
-      <SceneHead picture={pictureFor(slug)} tone={pictureFor(slug).tone} title={service.title}>
+      <SceneHead picture={picture} tone={picture.tone} title={service.title}>
         {service.description}
       </SceneHead>
 
@@ -83,12 +86,14 @@ const ServiceDetail = () => {
             <dl className="space-y-5">
               <div>
                 <dt className="text-neutral-300">Price range</dt>
-                <dd className="display mt-1 text-3xl text-nova-400">{service.price_range}</dd>
+                <dd className="display mt-1 text-3xl text-nova-400">{service.price_range || 'Ask us'}</dd>
               </div>
-              <div>
-                <dt className="text-neutral-300">Delivery</dt>
-                <dd className="mt-1 text-lg font-semibold">1 to 4 weeks</dd>
-              </div>
+              {service.delivery_time && (
+                <div>
+                  <dt className="text-neutral-300">Delivery</dt>
+                  <dd className="mt-1 text-lg font-semibold">{service.delivery_time}</dd>
+                </div>
+              )}
             </dl>
             <Link to={`/contact?service=${encodeURIComponent(service.title)}`} className="btn btn-green mt-8 w-full">
               Ask about this service
@@ -97,7 +102,7 @@ const ServiceDetail = () => {
         </aside>
       </div>
 
-      <PhotoBand photos={servicePhotos[objectName(slug)]} />
+      <PhotoBand photos={servicePhotos[pictureName(service)]} />
 
       <section className="shell py-20 lg:py-28">
         <h2 className="display text-3xl sm:text-4xl">Other services</h2>
@@ -107,7 +112,7 @@ const ServiceDetail = () => {
               <Link to={`/services/${other.slug}`} className="group block">
                 <div className="overflow-clip">
                   <ServicePicture
-                    slug={other.slug}
+                    slug={pictureName(other)}
                     className="aspect-square w-full object-cover transition-transform duration-700 ease-nova group-hover:scale-[1.05]"
                   />
                 </div>

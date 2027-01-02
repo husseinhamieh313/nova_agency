@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap';
+import { pictureName } from '../lib/objectName';
 import ServicePicture, { pictureFor } from './ServicePicture';
 
 // One full screen per service. On wide screens each panel sticks while the next
@@ -80,12 +81,12 @@ const ServicePanels = ({ services }) => {
             <li
               key={service.slug}
               onFocus={(event) => reveal(event, i)}
-              className={`service-panel relative overflow-clip wide:sticky wide:top-0 wide:h-screen wide:min-h-[620px] ${pictureFor(service.slug).tone}`}
+              className={`service-panel relative overflow-clip wide:sticky wide:top-0 wide:h-screen wide:min-h-[620px] ${pictureFor(pictureName(service)).tone}`}
             >
               <div className="service-inner wide:absolute wide:inset-0">
                 <div className="picture-fade overflow-clip wide:absolute wide:inset-0">
                   <ServicePicture
-                    slug={service.slug}
+                    slug={pictureName(service)}
                     wideWhen="(min-width: 768px)"
                     eager={i === 0}
                     className="service-picture aspect-square w-full object-cover md:aspect-[16/10] wide:aspect-auto wide:h-full wide:object-right"
@@ -106,7 +107,7 @@ const ServicePanels = ({ services }) => {
                       <Link
                         to={`/services/${service.slug}`}
                         aria-label={`See what’s included in ${service.title}`}
-                        className={`btn ${pictureFor(service.slug).tone.includes('text-white') ? 'btn-green' : 'btn-black'}`}
+                        className={`btn ${pictureFor(pictureName(service)).tone.includes('text-white') ? 'btn-green' : 'btn-black'}`}
                       >
                         See what’s included
                       </Link>

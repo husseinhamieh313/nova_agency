@@ -19,7 +19,10 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - About page with team info
 
 ### Role-Based Dashboards
-- **Admin Dashboard**: Full control - manage users, projects, messages, view stats
+- **Admin Dashboard**: everything the public site shows, and everything about clients
+  - On the site: portfolio (pictures, order, show/hide), services and prices, site details (contact, team, figures)
+  - Clients: projects by stage, service requests, contact messages, people
+- "View site" opens the public site while signed in. Admins get an edit shortcut on each page.
 - **Team Member Dashboard**: Only sees assigned projects and clients, can update progress, send/receive messages
 - **Client Dashboard**: Views own projects, service requests, progress tracking, messaging with team
 
@@ -33,7 +36,7 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Proper logout redirect to homepage
 
 ## Tech Stack
-- **Frontend**: React 18, Tailwind CSS, GSAP, Framer Motion (dashboards), Lucide Icons
+- **Frontend**: React 18, Tailwind CSS, GSAP, Lucide Icons
 - **Backend**: Node.js, Express, MySQL2
 - **Database**: MySQL (XAMPP compatible)
 
@@ -42,12 +45,12 @@ A complete, production-ready digital agency website with React frontend, Node.js
 - Brand green `#3cf24a` is a surface for black type, like the logo. The scale lives in `frontend/tailwind.config.js`.
 - Headlines use Anybody (its width axis drives the NOVA lettering), body text uses Instrument Sans. Both are self-hosted.
 - Public pages animate with GSAP (`frontend/src/lib/gsap.js`). Every effect switches off for visitors who prefer reduced motion.
-- Contact details, team and stats: `frontend/src/data/site.js`. Logo: `frontend/src/components/Logo.js`.
+- Contact details, team, figures, portfolio, services and prices are edited in the dashboard. `frontend/src/data/site.js` and `services.js` hold what shows before anything is saved or when the API is down. Logo: `frontend/src/components/Logo.js`.
 - Stock photos: `frontend/src/data/photos.js`, files and sources in `frontend/src/assets/photos`. Replace a file there to swap a photo.
 - Objects in the hero, sign-in and closing sections: `frontend/src/assets/props`, used through `components/Prop.js`. They are rendered pictures, so nothing 3D runs in the browser.
-- Sample projects are labelled as concepts through the `concepts` list in `site.js`. A project without its own image gets a cover from `frontend/src/assets/covers` with the client's name on it.
+- Sample projects are labelled as concepts with a switch on the project in the dashboard. A project without its own image gets a cover from `frontend/src/assets/covers` with the client's name on it.
 - Service pictures: `frontend/src/assets/services`, a wide and a square crop for each service, used through `components/ServicePicture.js`. Replace a file there to swap a picture. Services added in the admin reuse the closest picture.
-- Portfolio covers are generated until a project has an `image` in the database.
+- Pictures uploaded in the dashboard are saved in `backend/uploads`. Back that folder up with the database, and keep it when moving the server.
 
 ## Setup Instructions
 
@@ -60,6 +63,8 @@ cd backend
 npm install
 npm run init-db
 ```
+
+The server adds new tables and columns to an existing database when it starts, so there is no need to run `init-db` again after an update (it erases everything).
 
 ### 2. Backend Setup
 ```bash
@@ -94,6 +99,7 @@ npm start
 - GET /api/public/services - Get all services
 - GET /api/public/services/:slug - Get service detail
 - GET /api/public/portfolio - Get portfolio
+- GET /api/public/site - Get contact details, team and figures
 - POST /api/public/contact - Submit contact form
 
 ### Admin (requires admin role)
@@ -108,7 +114,12 @@ npm start
 - GET /api/admin/messages - Get contact messages
 - PUT /api/admin/messages/:id - Update message status
 - DELETE /api/admin/messages/:id - Delete message
-- GET /api/admin/stats - Get dashboard stats
+- GET /api/admin/overview - Overview page; GET /api/admin/counts - numbers in the menu
+- GET, POST /api/admin/portfolio, PUT, DELETE /api/admin/portfolio/:id, PUT /api/admin/portfolio/order
+- GET, POST /api/admin/services, PUT, DELETE /api/admin/services/:id, PUT /api/admin/services/order
+- GET, PUT /api/admin/site - Contact details, team and figures
+- POST /api/admin/uploads - Upload a picture
+- GET /api/admin/requests, PUT /api/admin/requests/:id, POST /api/admin/requests/:id/accept
 
 ### Team Member (requires team_member role)
 - GET /api/team/dashboard - Get assigned projects & clients

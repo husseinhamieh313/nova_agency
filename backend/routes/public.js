@@ -1,73 +1,54 @@
 const express = require('express');
 const pool = require('../config/db');
+const fields = require('../lib/fields');
+const { handle, insert } = require('../lib/table');
+const { toService, readSettings, SERVICE_ORDER, PORTFOLIO_ORDER } = require('../lib/content');
 const router = express.Router();
 
-// MySQL returns JSON columns already parsed; MariaDB (XAMPP) returns a string.
-const parseFeatures = (value) => {
-  if (Array.isArray(value)) return value;
-  try { return JSON.parse(value) || []; } catch (e) { return []; }
-};
+const serviceColumns = 'id, title, slug, description, long_description, icon, features, price_range, delivery_time, image';
 
 // Get all services
-router.get('/services', async (req, res) => {
-  try {
-    const [services] = await pool.execute(
-      'SELECT id, title, slug, description, long_description, icon, features, price_range, image FROM services WHERE is_active = TRUE'
-    );
-    // Parse JSON features
-    services.forEach(s => {
-      s.features = parseFeatures(s.features);
-    });
-    res.json(services);
-  } catch (error) {
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+router.get('/services', handle(async (req, res) => {
+  const [services] = await pool.execute(`SELECT ${serviceColumns} FROM services WHERE is_active = TRUE ${SERVICE_ORDER}`);
+  res.json(services.map(toService));
+}));
 
 // Get single service
-router.get('/services/:slug', async (req, res) => {
-  try {
-    const [services] = await pool.execute(
-      'SELECT * FROM services WHERE slug = ? AND is_active = TRUE',
-      [req.params.slug]
-    );
-    if (services.length === 0) {
-      return res.status(404).json({ message: 'Service not found' });
-    }
-    services[0].features = parseFeatures(services[0].features);
-    res.json(services[0]);
-  } catch (error) {
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+router.get('/services/:slug', handle(async (req, res) => {
+  const [services] = await pool.execute(
+    `SELECT ${serviceColumns} FROM services WHERE slug = ? AND is_active = TRUE`,
+    [req.params.slug]
+  );
+  if (!services.length) return res.status(404).json({ message: 'Service not found' });
+  res.json(toService(services[0]));
+}));
 
 // Get portfolio
-router.get('/portfolio', async (req, res) => {
-  try {
-    const [portfolio] = await pool.execute(
-      'SELECT * FROM portfolio ORDER BY is_featured DESC, created_at DESC'
-    );
-    res.json(portfolio);
-  } catch (error) {
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+router.get('/portfolio', handle(async (req, res) => {
+  const [portfolio] = await pool.execute(
+    `SELECT id, title, description, category, image, client_name, project_url, is_concept
+     FROM portfolio WHERE is_visible = TRUE ${PORTFOLIO_ORDER}`
+  );
+  res.json(portfolio);
+}));
+
+// Contact details, team and figures, as saved in the dashboard
+router.get('/site', handle(async (req, res) => {
+  res.json(await readSettings(pool));
+}));
 
 // Contact form submission
-router.post('/contact', async (req, res) => {
-  try {
-    const { name, email, phone, subject, message } = req.body;
+const messageRules = {
+  name: fields.text('Name', 100, { required: true }),
+  email: fields.email('Email'),
+  phone: fields.text('Phone', 20),
+  subject: fields.text('Subject', 200),
+  message: fields.text('Message', 10000, { required: true }),
+};
 
-    const [result] = await pool.execute(
-      'INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)',
-      [name, email, phone, subject, message]
-    );
-
-    res.status(201).json({ message: 'Message sent successfully', id: result.insertId });
-  } catch (error) {
-    console.error('Contact error:', error);
-    res.status(500).json({ message: 'Server error' });
-  }
-});
+router.post('/contact', handle(async (req, res) => {
+  const id = await insert(pool, 'contact_messages', fields.read(messageRules, req.body, { all: true }));
+  res.status(201).json({ message: 'Message sent successfully', id });
+}));
 
 module.exports = router;
