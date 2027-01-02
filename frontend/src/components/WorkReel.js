@@ -1,12 +1,14 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap';
+import useNear from '../lib/useNear';
 import WorkTile, { isConcept } from './WorkTile';
 
 // Projects side by side. On wide screens the page scroll carries them sideways;
 // elsewhere, and under reduced motion, they are a plain grid.
 const WorkReel = ({ items }) => {
   const root = useRef(null);
+  useNear(root, items);
 
   useGSAP(
     () => {

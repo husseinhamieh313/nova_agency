@@ -3,7 +3,7 @@ import { gsap, useGSAP, MOTION_OK } from '../lib/gsap';
 
 const Strip = ({ items, className }) => (
   <div className={`tape-strip flex w-max gap-10 whitespace-nowrap py-4 sm:gap-16 sm:py-6 ${className}`}>
-    {[...items, ...items, ...items].map((item, i) => (
+    {[...items, ...items].map((item, i) => (
       <span key={i} className="display text-3xl sm:text-5xl">
         {item}
       </span>
@@ -19,8 +19,8 @@ const Tape = ({ first, second }) => {
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
         const scrollTrigger = { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true };
-        gsap.fromTo('.tape-a', { xPercent: -4 }, { xPercent: -32, ease: 'none', scrollTrigger });
-        gsap.fromTo('.tape-b', { xPercent: -32 }, { xPercent: -4, ease: 'none', scrollTrigger });
+        gsap.fromTo('.tape-a', { xPercent: -6 }, { xPercent: -46, ease: 'none', scrollTrigger });
+        gsap.fromTo('.tape-b', { xPercent: -46 }, { xPercent: -6, ease: 'none', scrollTrigger });
       });
     },
     { scope: root, dependencies: [first, second], revertOnUpdate: true }

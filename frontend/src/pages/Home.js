@@ -22,21 +22,23 @@ const Hero = () => {
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
-        const burst = track.current.querySelector('.hero-burst');
         const sticky = track.current.querySelector('.hero-sticky');
         const split = SplitText.create('.hero-statement', { type: 'words' });
+        const circle = track.current.querySelector('.hero-circle');
         const light = { r: 0 };
 
-        // The black panel opens from inside the O, wherever the O is right now.
+        // The black panel opens from inside the O, wherever the O is right now: a
+        // disc that only changes transform, so nothing is redrawn while it grows.
         const open = () => {
-          objects.current?.(light.r);
-          sticky.toggleAttribute('data-covered', light.r >= 1); // nothing behind the panel needs to move
           const o = track.current.querySelector('[data-letter="O"]').getBoundingClientRect();
           const box = sticky.getBoundingClientRect();
           const x = o.left - box.left + o.width / 2;
           const y = o.top - box.top + o.height * O_CENTRE;
           const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
-          burst.style.clipPath = `circle(${(light.r * reach).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+          const scale = (light.r * reach * 2) / circle.offsetWidth;
+          circle.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+          sticky.toggleAttribute('data-covered', light.r >= 1); // nothing behind the panel needs to move or be drawn
+          objects.current?.(light.r);
         };
 
         gsap
@@ -50,7 +52,7 @@ const Hero = () => {
 
         return () => {
           split.revert();
-          burst.style.clipPath = '';
+          circle.style.transform = '';
           sticky.removeAttribute('data-covered');
         };
       });
@@ -80,14 +82,17 @@ const Hero = () => {
               </div>
             </div>
           </div>
-          <div className="shell">
-            <FlareWord intro rest={1} className="pb-6 pt-8" />
+          <div className="pointer-events-none relative flex grow flex-col justify-end">
+            <div className="shell">
+              <FlareWord intro rest={1} className="pb-6 pt-8" />
+            </div>
+            <HeroProps handle={objects} />
           </div>
-          <HeroProps handle={objects} />
         </div>
 
         <div className="hero-burst">
-          <p className="hero-statement display shell py-20 text-[clamp(2rem,5.6vw,5.25rem)] !leading-[1.06]">
+          <div className="hero-circle" aria-hidden="true" />
+          <p className="hero-statement display shell relative py-20 text-[clamp(2rem,5.6vw,5.25rem)] !leading-[1.06]">
             Your posts, your photos, your website and your ads should look like they came from the same place. Here, they do.
           </p>
         </div>

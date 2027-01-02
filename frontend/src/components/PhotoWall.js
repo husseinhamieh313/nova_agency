@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { gsap, useGSAP, MOTION_OK } from '../lib/gsap';
+import useNear from '../lib/useNear';
 import { wall } from '../data/photos';
 
 // Column and row of the eight outer photos, counted from the middle one.
@@ -11,6 +12,7 @@ const STEP = 35; // distance between photo centres, in percent of the screen
 // screen. Only transforms change.
 const PhotoWall = () => {
   const root = useRef(null);
+  useNear(root);
 
   useGSAP(
     () => {

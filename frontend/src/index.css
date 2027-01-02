@@ -116,7 +116,23 @@
     .hero-burst {
       position: absolute;
       inset: 0;
-      clip-path: circle(0px at 50% 80%);
+      background: none;
+      pointer-events: none;
+    }
+    .hero-sticky[data-covered] .hero-burst {
+      background: #000;
+      pointer-events: auto;
+    }
+    .hero-circle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 110vmax;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #000;
+      transform: scale(0);
+      will-change: transform;
     }
   }
 
@@ -138,8 +154,12 @@
   }
 
   /* Objects around the hero lettering, placed by the variables set on each. */
+  .hero-props {
+    @apply pointer-events-none absolute inset-0;
+    container-type: size;
+  }
   .hero-prop {
-    --unit: min(20vw, 36svh);
+    --unit: min(20vw, 60cqh);
     position: absolute;
     left: calc(var(--x) * 100%);
     top: calc(var(--y) * 100%);
@@ -150,13 +170,24 @@
   }
   @media (max-width: 639px) {
     .hero-prop {
-      --unit: min(44vw, 24svh);
+      --unit: min(44vw, 42cqh);
       left: calc(var(--sx) * 100%);
       top: calc(var(--sy) * 100%);
       width: calc(var(--ssize) * var(--unit));
       height: calc(var(--ssize) * var(--unit));
       margin: calc(var(--ssize) * var(--unit) / -2);
     }
+  }
+
+  .service-panel.is-near .service-picture,
+  .service-panel.is-near .service-inner {
+    will-change: transform;
+  }
+  .service-panel.is-near .service-shade {
+    will-change: opacity;
+  }
+  .hero-sticky[data-covered] .hero-prop {
+    will-change: auto;
   }
 
   /* Photo wall: a still grid with a line under it, or a slow zoom when motion is welcome. */
@@ -187,8 +218,8 @@
       height: 100vh;
       overflow: clip;
     }
-    .wall-photo,
-    .wall-middle {
+    .wall[data-near] .wall-photo,
+    .wall[data-near] .wall-middle {
       will-change: transform;
     }
     .wall-text {
@@ -222,6 +253,8 @@
       height: 100%;
       margin: 0;
       padding: 0 6vw;
+    }
+    .reel[data-near] .reel-strip {
       will-change: transform;
     }
     .reel-title {
